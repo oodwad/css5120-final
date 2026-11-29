@@ -30,7 +30,7 @@ The only two things testable today are the dataset files and whether Streamlit r
 ```
 final/
 ├── app.py                  # Streamlit entry point (Day 4)
-├── codebook.md             # ★ codebook v0.1: 5 categories + decision rules
+├── codebook.md             # ★ codebook v0.2: 5 categories, decision rules, severity ladder
 ├── codebook_changelog.md   # why the codebook changed, not just what
 ├── devlog.md               # three lines per day
 ├── prompts.md              # key prompts used during development

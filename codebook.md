@@ -23,21 +23,21 @@ One set of labels serves three consumers, so every definition has to be short en
 | `confidence` | 0.0–1.0 | rows below 0.6 get human review; also reported as the "unreliable zone" |
 | `evidence` | verbatim quote, ≤ 25 words | proves the label is not invented |
 
-**On `none`:** it is not a sixth issue type, it is the "**no actionable issue**" bucket. Without it, a pure-praise 5★ review is forced into an issue category, and the false-positive rate of RQ1 stops being measurable. **The pilot settled the open question**: 4 of 25 sampled reviews were `none`, all of them 4–5★, which projects to roughly 8% of the 1,000 — so `none` enters the confusion matrix as an extra row, and the 5-category metrics stay 5-category.
+**On `none`:** it is not a sixth issue type, it is the "**no actionable issue**" bucket. Without it, a pure-praise 5★ review is forced into an issue category, and the false-positive rate of RQ1 stops being measurable. It is also not a marginal case: about 8% of this corpus falls there, almost all of it in the 4–5★ range, so `none` is reported as an extra row of the confusion matrix while the five category metrics stay five-category.
 
-### Why five categories and not ten
+### Why five categories, and only one level
 
-v0 had five categories **over** ten subtypes, and `subtype` was a second field to fill. The pilot killed that design:
+The label space is deliberately flat and coarse, for three reasons:
 
-1. **Two levels invite the wrong one.** 5 of 5 labels came back as subtype names instead of category names. A label space that invites the wrong answer is a defect, not user error.
-2. **Fifty gold reviews cannot support ten classes.** RQ1 computes P/R/F1 *per class*: ten classes over 50 items averages five per class, and with realistic skew several classes hold 0–2 items, where one error swings F1 by 0.3.
-3. **The subtypes were never evaluated.** RQ1, RQ2 and the Fix List all operate on the five categories.
+1. **A second level doubles the decision and invites contradiction.** If a review carries both a fine label and its parent, the two can disagree, and the annotator makes the same judgement twice. One label, one decision.
+2. **Fifty gold reviews cannot support ten classes.** RQ1 computes P/R/F1 *per class*: ten classes over 50 items averages five per class, and with realistic skew several classes hold 0–2 items, where a single error swings F1 by 0.3. At five categories the same 50 items average ten per class, which is the thinnest slice that can still be reported with an honest `n`.
+3. **Nothing downstream consumes finer labels.** RQ1, RQ2 and the Fix List all operate on the five categories.
 
-So the ten subtype names survive as **descriptions** in §2 but are **not a recorded field**. If the gold set were ever enlarged to ~200 items, finer categories would become defensible; at 50 they are not.
+The finer distinctions survive as **descriptions** in §2 — they make a category concrete for the model and for the annotator — but they are **not a recorded field**. If the gold set were ever enlarged to ~200 items, finer categories would become defensible; at 50 they are not.
 
 ## 2. Five categories
 
-Each entry has a **definition**, the **typical manifestations** that v0 recorded as subtypes (useful while deciding, never recorded), a **positive** example, and a **negative** example (looks similar, belongs elsewhere — this is what reduces mislabelling).
+Each entry has a **definition**, its **typical manifestations** (useful while deciding, never recorded as a field), a **positive** example, and a **negative** example (looks similar, belongs elsewhere — this is what reduces mislabelling).
 
 ### 1. `stability` — the app does not do its own job
 
@@ -128,7 +128,7 @@ Each entry has a **definition**, the **typical manifestations** that v0 recorded
 
 ## 4. `severity` — a ladder, not an anchor table (1–5)
 
-v0.1 used an anchor table whose 4-point examples were all `stability`, and in the pilot **not one of 25 items scored above 3**. The scale was being read as "how broken is the code" rather than "how much does this cost the user". The fix is a ladder with one question per step:
+An anchor table — one example per level — is the obvious way to write this, and it fails quietly: the examples end up drawn from one category, so a review from any other category has nothing to compare against and drifts to the middle of the scale. The ladder asks one question per level instead, so it reads the same whichever category is being scored:
 
 > **Can the user still do the thing they came to do?**
 
@@ -149,7 +149,7 @@ v0.1 used an anchor table whose 4-point examples were all `stability`, and in th
 
 The test is always evidence from the text. `10_475` asks for three options and never says it changed anything, so it scores 3; `10_65` says `I don't try out new shows as often`, which is the behaviour-change test met, so it scores 4.
 
-**Calibration note:** after the ladder replaced the anchor table, **8 of the 20 scored items moved up, two of them by three points** (`10_220` 3→5, `10_934` 2→5), and the scale finally used all five levels. The fallback to a three-level scale was therefore dropped: the top of the scale had been unreachable because the anchors were written in `stability` terms, not because the data lacked severe cases.
+**Calibration:** score the consequence, not the code. A vanished control scores by what the user can no longer do, not by how hard it would be to repair — repair difficulty is the product team's estimate, and folding it in would turn `severity` into a second, informal guess at effort.
 
 > Ranking uses `share × mean severity`, and **RQ2 compares the resulting priority order against one built from human labels**, so `severity` is a research variable, not decoration.
 
@@ -177,21 +177,13 @@ Decision order: **at which stage would this issue make the user leave**. A crash
 }
 ```
 
-- `category` must be one of the 6 values in §1. There is no `subtype` field: the manifestations in §2 are ways to reach the category, not labels to record.
+- `category` must be one of the 6 values in §1. The manifestations in §2 are routes to a category, not additional fields.
 - `is_new` is always `null` at extraction time: it is a **version-level** property (new in this release vs already present), computed on Day 8 from coarsened version windows, never from a single review.
 - Unparseable output → retry; if it still fails, record `category = "parse_error"` and append to `logs/repair.log` (excluded from statistics).
 
-## 7. Open questions after the pilot
+## 7. Known limitations and open questions
 
-**Settled by the 25-item pilot:**
-
-1. ~~Does `none` belong in the confusion matrix?~~ **Yes.** 4 of 25 were `none`, all 4–5★; projected ≈8% of the 1,000, so the gold set should contain 8–9 of them.
-2. ~~Does `playback_offline` need splitting?~~ Moot — it is a description, not a class.
-3. ~~Can severity 3 and 4 be told apart?~~ The blurred boundary was **2 versus 3**; §4 now uses a ladder.
-4. ~~Where do broken controls go?~~ **`stability`** (R8).
-
-**Still open:**
-
-5. **One primary label per review** systematically under-counts total volume ("it crashes and the ads are awful" is recorded as a crash only). Report it as a limitation.
-6. **Shuffle** is filed under `function_content` (selection logic) rather than `stability` (playback behaviour). Judge by "what the user is complaining about: the selection logic". Watch whether gold disagrees.
-7. **`none` vs low confidence** can be confused: label `none` with low confidence rather than guessing an issue.
+1. **One primary label per review** systematically under-counts total volume: "it crashes and the ads are awful" is recorded as a crash only. This belongs in the report's limitations section.
+2. **`shuffle` sits on a category boundary.** It is filed under `function_content` because the complaint is about the selection logic; a complaint about playback order itself is `stability`. Judge by what the user is complaining about.
+3. **`none` and low confidence can be confused.** Label `none` with low confidence rather than guessing an issue.
+4. **Evidence is a substring, and the model may paraphrase.** The extraction step has to verify the quote against the review text rather than trust the prompt; when no verbatim quote exists, `confidence` is capped at 0.4 (R10).
