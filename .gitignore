@@ -1,0 +1,10 @@
+# --- local environment ---
+.venv/
+__pycache__/
+*.pyc
+.env                 # API keys never go in git
+.streamlit/secrets.toml
+
+# --- OS noise ---
+.DS_Store
+Thumbs.db

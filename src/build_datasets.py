@@ -1,0 +1,100 @@
+# -*- coding: utf-8 -*-
+"""Day 1: build the two datasets the whole project runs on.
+
+Input : the raw Zenodo export (15,000 reviews, 15 apps)
+Output: data/spotify.csv   -> the 1,000 Spotify reviews (scope of the project)
+        data/gold_50.csv   -> 50 reviews, 10 per star level, labels left blank
+        data/samples/demo_5.csv -> 5 reviews for the live demo on the Analyze tab
+
+Why it looks like this:
+- Scope is ONE app (Spotify). Locked decision, see PROJECT_CONTEXT.md section 10.
+- Gold set is stratified 10-per-star so that 5-star "pure praise" reviews are
+  present: they are how we measure false positives on the model.
+- Everything is seeded, so re-running gives the exact same 50 reviews.
+  If the gold set drifts between runs, RQ1 numbers stop being comparable.
+
+Run (from the project root):
+    .venv\\Scripts\\python.exe src\\build_datasets.py
+"""
+
+from pathlib import Path
+import sys
+
+import pandas as pd
+
+# ---------------------------------------------------------------- settings
+RAW_CSV = Path(r"C:\Users\bamboo\Desktop\Term3\5120\final\UserFeedbackData.csv")
+APP = "Spotify"
+N_PER_APP = 1000
+STARS = (1, 2, 3, 4, 5)
+GOLD_PER_STAR = 10          # 5 star levels x 10 = 50 gold items
+SEED_GOLD = 42              # never change: keeps the gold set frozen
+SEED_DEMO = 7
+
+# empty label columns, filled by hand on Day 5-6 (see codebook.md)
+GOLD_COLUMNS = [
+    "review_id", "content", "score", "RC_ver",
+    "category",    # REQUIRED: stability | usability | function_content | monetisation | service_governance | none
+    "subtype",     # optional detail, see codebook
+    "severity",    # optional 1-5
+    "notes",       # "why I hesitated", collected into notes_err.md
+]
+
+
+def main() -> int:
+    project_root = Path(__file__).resolve().parents[1]
+    data_dir = project_root / "data"
+    data_dir.mkdir(parents=True, exist_ok=True)
+
+    if not RAW_CSV.exists():
+        print(f"[ERROR] raw data not found: {RAW_CSV}")
+        return 1
+
+    raw = pd.read_csv(RAW_CSV)
+    print(f"raw          : {len(raw):>5} rows, {raw['app_name'].nunique()} apps")
+
+    # -------------------------------------------------- 1. one app only
+    sp = raw[raw["app_name"] == APP].copy()
+    if len(sp) != N_PER_APP:
+        print(f"[ERROR] expected {N_PER_APP} {APP} rows, got {len(sp)}")
+        return 1
+    sp = sp.sort_values("review_id").reset_index(drop=True)
+
+    # a clean, stable order matters: downstream joins assume it
+    sp.to_csv(data_dir / "spotify.csv", index=False, encoding="utf-8-sig")
+    print(f"spotify.csv  : {len(sp)} rows, {sp['RC_ver'].nunique()} versions")
+
+    # -------------------------------------------------- 2. gold set (10 per star)
+    parts = [g.sample(n=GOLD_PER_STAR, random_state=SEED_GOLD)
+             for _, g in sp.groupby("score", sort=True)]
+    gold = pd.concat(parts).sort_values(["score", "review_id"]).reset_index(drop=True)
+
+    for col in GOLD_COLUMNS[4:]:
+        gold[col] = ""                      # left blank on purpose: to be filled by hand
+    gold = gold[GOLD_COLUMNS]
+    gold.to_csv(data_dir / "gold_50.csv", index=False, encoding="utf-8-sig")
+
+    # -------------------------------------------------- 3. demo sample (live demo)
+    # one review per star level, drawn from the NON-gold pool so that the
+    # demo never leaks a review that has a hand label attached.
+    rest = sp[~sp["review_id"].isin(gold["review_id"])]
+    demo_parts = [g.sample(n=1, random_state=SEED_DEMO)
+                  for _, g in rest.groupby("score", sort=True)]
+    demo = pd.concat(demo_parts).sort_values("score").reset_index(drop=True)
+    (data_dir / "samples").mkdir(exist_ok=True)
+    demo[["review_id", "content", "score", "RC_ver"]].to_csv(
+        data_dir / "samples" / "demo_5.csv", index=False, encoding="utf-8-sig")
+
+    # -------------------------------------------------- 4. report back
+    print(f"gold_50.csv  : {len(gold)} rows, stars {gold['score'].value_counts().sort_index().to_dict()}")
+    print(f"demo_5.csv   : {len(demo)} rows, stars {sorted(demo['score'].tolist())}")
+    print(f"gold/demo overlap: {len(set(gold['review_id']) & set(demo['review_id']))} (must be 0)")
+
+    assert len(gold) == 50 and len(demo) == 5
+    assert not set(gold["review_id"]) & set(demo["review_id"])
+    print("OK")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
