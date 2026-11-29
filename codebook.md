@@ -110,6 +110,8 @@ Each entry has a **definition**, its **typical manifestations** (useful while de
 
 ## 3. Decision rules
 
+The nine rules are three kinds, not nine separate opinions: **R1–R4 are procedures** (how one review becomes one label), **R5–R8 are boundaries** (the four confusions this corpus keeps producing), and **R9 governs evidence**. Each boundary rule carries its own test, which is why they are not collapsed into a single principle.
+
 | # | Rule |
 |---|---|
 | **R1** | One review = one `category`. Multi-issue reviews are not split, to avoid double counting. |
@@ -120,7 +122,7 @@ Each entry has a **definition**, its **typical manifestations** (useful while de
 | **R6** | Reserve `monetisation` for the price and the ad load itself. A complaint about how the app communicates (pushes, notifications) is `usability`; a complaint about access — signing in, a payment method that will not bind, support — is `service_governance`. |
 | **R7** | **The test is "is the result wrong, or is the entry missing?"** A search that returns a playlist instead of the track, or a filter that returns the wrong items → `function_content`. A feature you cannot locate or that needs extra taps → `usability`. A capability that never existed → `function_content`. |
 | **R8** | A crash, slowness, wrong playback and a dead or vanished control are **one** label (`stability`) — they differ only in `severity` (§4). Do not move a symptom into `usability` just because it surfaced as a button. |
-| **R9** | `evidence` must be copied verbatim from the review — truncation is fine, `...` may join fragments, but never paraphrase or stitch. When the label is genuinely uncertain, apply R2, set `confidence` below 0.6 and write the reason in `notes`. When no verbatim quote exists at all, set `confidence` ≤ 0.4. |
+| **R9** | `evidence` must be copied verbatim from the review — truncation is fine, `...` may join fragments, but never paraphrase or stitch. A label with no verbatim quote is capped at `confidence` 0.4. When a review genuinely fits two categories, apply R2 and record the conflict in `notes`. `confidence` is the **model's** self-report; the human coder does not score it. |
 
 ## 4. `severity` — a ladder, not an anchor table (1–5)
 
@@ -169,6 +171,7 @@ The test is always evidence from the text. `10_475` asks for three options and n
 
 1. **One primary label per review** systematically under-counts total volume: "it crashes and the ads are awful" is recorded as a crash only. This belongs in the report's limitations section.
 2. **`shuffle` sits on a category boundary.** It is filed under `function_content` because the complaint is about the selection logic; a complaint about playback order itself is `stability`. Judge by what the user is complaining about.
-3. **`none` and low confidence can be confused.** Label `none` with low confidence rather than guessing an issue.
+3. **`none` is not a failure to decide.** When nothing actionable can be found, `none` is the answer: record in `notes` what made it borderline, rather than guessing an issue to avoid the bucket.
 4. **Evidence is a substring, and the model may paraphrase.** The extraction step has to verify the quote against the review text rather than trust the prompt; when no verbatim quote exists, `confidence` is capped at 0.4 (R9).
 5. **A lock-screen control sits on two rules.** R6 sends notification behaviour to `usability`, R8 sends any control that stops responding to `stability`. A playback control in the notification shade that stops working matches both. Working assumption: it is a control first, so `stability`.
+6. **`confidence` is unvalidated until a calibration table exists.** The field is the model's self-report and nothing downstream depends on it yet. The check is cheap and uses no new labels: bucket the 50 gold items by reported confidence and compare accuracy across buckets. **If accuracy does not rise with confidence, the field leaves the schema** rather than being displayed unmeasured.
