@@ -2,16 +2,16 @@
 """Day 1: build the two datasets the whole project runs on.
 
 Input : the raw Zenodo export (15,000 reviews, 15 apps)
-Output: data/spotify.csv   -> the 1,000 Spotify reviews (scope of the project)
-        data/gold_50.csv   -> 50 reviews, 10 per star level, labels left blank
-        data/samples/demo_5.csv -> 5 reviews for the live demo on the Analyze tab
+Output: data/spotify.csv          -> the 1,000 Spotify reviews (scope of the project)
+        data/gold_50.csv          -> 50 reviews, 10 per star level, labels left blank
+        data/samples/demo_5.csv   -> 5 reviews for the live demo on the Analyze tab
 
 Why it looks like this:
 - Scope is ONE app (Spotify). Locked decision, see PROJECT_CONTEXT.md section 10.
-- Gold set is stratified 10-per-star so that 5-star "pure praise" reviews are
+- The gold set is stratified 10-per-star so that 5-star "pure praise" reviews are
   present: they are how we measure false positives on the model.
-- Everything is seeded, so re-running gives the exact same 50 reviews.
-  If the gold set drifts between runs, RQ1 numbers stop being comparable.
+- Everything is seeded, so re-running gives the exact same 50 reviews. If the gold
+  set drifts between runs, RQ1 numbers stop being comparable.
 
 Run (from the project root):
     .venv\\Scripts\\python.exe src\\build_datasets.py
@@ -23,10 +23,8 @@ import sys
 import pandas as pd
 
 # ---------------------------------------------------------------- settings
-RAW_CSV = Path(r"C:\Users\bamboo\Desktop\Term3\5120\final\UserFeedbackData.csv")
 APP = "Spotify"
 N_PER_APP = 1000
-STARS = (1, 2, 3, 4, 5)
 GOLD_PER_STAR = 10          # 5 star levels x 10 = 50 gold items
 SEED_GOLD = 42              # never change: keeps the gold set frozen
 SEED_DEMO = 7
@@ -41,16 +39,31 @@ GOLD_COLUMNS = [
 ]
 
 
+def find_raw_csv(project_root: Path) -> Path | None:
+    """The raw export usually sits at the project root; fall back to the original
+    download location so this still works on a fresh checkout."""
+    candidates = [
+        project_root / "UserFeedbackData.csv",
+        Path(r"C:\Users\bamboo\Desktop\Term3\5120\final\UserFeedbackData.csv"),
+    ]
+    for path in candidates:
+        if path.exists():
+            return path
+    return None
+
+
 def main() -> int:
     project_root = Path(__file__).resolve().parents[1]
     data_dir = project_root / "data"
     data_dir.mkdir(parents=True, exist_ok=True)
 
-    if not RAW_CSV.exists():
-        print(f"[ERROR] raw data not found: {RAW_CSV}")
+    raw_csv = find_raw_csv(project_root)
+    if raw_csv is None:
+        print("[ERROR] raw data not found. Expected UserFeedbackData.csv at the project root.")
         return 1
+    print(f"raw source   : {raw_csv}")
 
-    raw = pd.read_csv(RAW_CSV)
+    raw = pd.read_csv(raw_csv)
     print(f"raw          : {len(raw):>5} rows, {raw['app_name'].nunique()} apps")
 
     # -------------------------------------------------- 1. one app only
@@ -75,8 +88,8 @@ def main() -> int:
     gold.to_csv(data_dir / "gold_50.csv", index=False, encoding="utf-8-sig")
 
     # -------------------------------------------------- 3. demo sample (live demo)
-    # one review per star level, drawn from the NON-gold pool so that the
-    # demo never leaks a review that has a hand label attached.
+    # one review per star level, drawn from the NON-gold pool so that the demo
+    # never leaks a review that has a hand label attached.
     rest = sp[~sp["review_id"].isin(gold["review_id"])]
     demo_parts = [g.sample(n=1, random_state=SEED_DEMO)
                   for _, g in rest.groupby("score", sort=True)]

@@ -1,140 +1,140 @@
-# Codebook v0 — issue taxonomy for Spotify app reviews
+# Codebook v0 — Issue taxonomy for Spotify app reviews
 
-> 版本 **v0** · 建立 2026-11-29 (Day 1) · 状态：**待 Day 5 首次标注时检验**
-> 变更记录见 `codebook_changelog.md`。范围与已锁定决定见 `PROJECT_CONTEXT.md`。
+> Version **v0** · Created 2026-11-29 (Day 1) · Status: **to be validated in the first annotation round (Day 5)**
+> Change history: `codebook_changelog.md`. Scope and locked decisions: `PROJECT_CONTEXT.md`.
 
-## 0. 这份文件是给谁看的
+## 0. Who reads this
 
-同一套标签要同时给三方用，所以定义必须短到能塞进 prompt、清楚到人能做判断：
+One set of labels serves three consumers, so every definition has to be short enough to fit in a prompt and precise enough for a human to apply:
 
-1. **模型**：Day 2 起，整份「1. 标签空间 + 2. 类别定义 + 3. 判定规则」会被拼进抽取 prompt。
-2. **你（人工标注者）**：Day 5–6 用同一套规则标 50 条 gold，才能和模型对比（RQ1）。
-3. **读者（老师/面试官）**：报告里要能一句话说清「什么叫崩溃、什么叫卡顿」。
+1. **The model** — from Day 2, sections §1–§3 are concatenated into the extraction prompt.
+2. **The human coder (me)** — Day 5–6 I label 50 gold reviews with the same rules, otherwise RQ1 compares the model against an inconsistent standard.
+3. **Readers (instructor / interviewer)** — the report must be able to state in one sentence what "crash" means and what "performance" means.
 
-**一条评论只给一个主标签**（详见 R1）。分析单位 = 一条评论，聚合维度 = 大类 × 版本区间。
+**One primary label per review** (see R1). Unit of analysis = one review; aggregation = category × version window.
 
-## 1. 标签空间
+## 1. Label space
 
-| 层级 | 取值 | 用在哪 |
+| Level | Values | Used for |
 |---|---|---|
-| `category`（主标签，必填） | `stability` / `usability` / `function_content` / `monetisation` / `service_governance` / `none` | RQ1 评测就在这一层（5 大类 + `none` 桶） |
-| `subtype`（子标签，选填） | 见下表 10 个 | 只用于错误分析（`eval/ERRORS.md`），**不进 RQ1** |
-| `funnel_stage` | `acquisition` / `activation` / `retention` / `monetisation` | Fix List 的「影响环节」列 |
-| `severity` | 1–5 整数 | 优先级排序（占比 × 平均严重度） |
-| `confidence` | 0.0–1.0 | < 0.6 的行要人工复核，也是报告里的「不可靠区」 |
-| `evidence` | 原文逐字引文，≤ 25 词 | 证明标签不是编的 |
+| `category` (required) | `stability` / `usability` / `function_content` / `monetisation` / `service_governance` / `none` | RQ1 is evaluated at this level (5 issue categories + the `none` bucket) |
+| `subtype` (optional) | the 10 subtypes in §2 | error analysis only (`eval/ERRORS.md`), **not** part of RQ1 |
+| `funnel_stage` | `acquisition` / `activation` / `retention` / `monetisation` | the "affected stage" column of the Fix List |
+| `severity` | integer 1–5 | priority ranking (share × mean severity) |
+| `confidence` | 0.0–1.0 | rows below 0.6 get human review; also reported as the "unreliable zone" |
+| `evidence` | verbatim quote, ≤ 25 words | proves the label is not invented |
 
-**关于 `none`**：它不是第六类「问题」，而是「**没有可执行问题**」的桶。没有它，5★ 纯夸奖的评论会被迫被贴上一个问题标签，RQ1 的假阳性就没法测量。评测时 5 大类各算一遍 P/R/F1，`none` 单独报（见 §7 待确认项）。
+**On `none`:** it is not a sixth issue type, it is the "**no actionable issue**" bucket. Without it, a pure-praise 5★ review is forced into an issue category, and the false-positive rate of RQ1 stops being measurable. Evaluation reports P/R/F1 for each of the 5 categories and reports `none` separately (§7 lists what is still open).
 
-## 2. 五大类 / 十子类
+## 2. Five categories / ten subtypes
 
-每类给三样东西：**定义**、**正例**（真是这一类）、**反例**（长得像但属于别的类——这是减少误标的关键）。
+Each entry has a **definition**, a **positive** example (this really is the category) and a **negative** example (looks similar, belongs elsewhere — this is what reduces mislabelling).
 
-### 1. `stability` 稳定性 — 应用本身跑不动
+### 1. `stability` — the app itself does not run
 
-#### 1.1 `crash` 崩溃
-**定义**：应用异常退出、闪退、卡死无响应、启动即崩。判据是 **app 没了/卡住**，不是「播放断了」。
-- 正例（`10_41`, 1★）：`Crashes, none stop.`
-- 反例（`10_11`, 1★）：`It keeps stopping midway through my songs` → 播放中断，app 还在 → `playback_offline`。
+#### 1.1 `crash`
+**Definition:** the app terminates abnormally, force-closes, freezes without responding, or dies on launch. The test is that **the app is gone or hung**, not that "playback stopped".
+- Positive (`10_41`, 1★): `Crashes, none stop.`
+- Negative (`10_11`, 1★): `It keeps stopping midway through my songs` → playback interrupted, app still alive → `playback_offline`.
 
-#### 1.2 `performance` 卡顿性能
-**定义**：慢、卡、加载久、点击后要等、占内存大。判据是 **能用，但很慢**。
-- 正例（`10_16`, 1★）：`sometimes it takes up to 30 seconds to even begin`
-- 反例（`10_92`, 1★）：`it closes randomly` → 直接退出是 `crash`，不是慢。
+#### 1.2 `performance`
+**Definition:** slow, laggy, long loading, delayed response to taps, high memory use. The test is **works, but slowly**.
+- Positive (`10_16`, 1★): `sometimes it takes up to 30 seconds to even begin`
+- Negative (`10_92`, 1★): `it closes randomly` → outright exit is `crash`, not slowness.
 
-#### 1.3 `playback_offline` 播放与离线
-**定义**：播放行为本身出错——跳歌、自动重播、播完不接下一首、没声音、下载了却离线播不了、进度错乱。
-- 正例（`10_10`, 2★）：`Offline playlists have a hard time playing offline`
-- 反例（`10_74`, 2★）：`4 ads for every 3 songs is too much` → 是广告，不是播放故障。
+#### 1.3 `playback_offline`
+**Definition:** playback behaviour itself is wrong — skips, restarts, does not continue to the next track, no audio, downloaded music will not play offline, wrong progress.
+- Positive (`10_10`, 2★): `Offline playlists have a hard time playing offline`
+- Negative (`10_74`, 2★): `4 ads for every 3 songs is too much` → advertising, not playback.
 
-### 2. `usability` 可用性 — 能用，但用起来别扭
+### 2. `usability` — usable, but awkward
 
-#### 2.1 `navigation` 导航与界面
-**定义**：找不到东西、层级太深、改版后不直观、主页组织混乱、多余点击、要求回滚旧版布局。
-- 正例（`10_1`, 2★）：`it is just a long line of playlists and podcasts with no organization` / `significantly harder to navigate`
-- 反例（`10_13`, 4★）：`you can't create folders for your playlists` → 这是「没有这个能力」→ `missing_feature`。
+#### 2.1 `navigation`
+**Definition:** cannot find things, too many levels, not intuitive after a redesign, home screen is disorganised, extra taps, demands to roll back to the previous layout.
+- Positive (`10_1`, 2★): `it is just a long line of playlists and podcasts with no organization` / `significantly harder to navigate`
+- Negative (`10_13`, 4★): `you can't create folders for your playlists` → a missing capability → `missing_feature`.
 
-#### 2.2 `notifications` 通知打扰
-**定义**：通知与推送本身的问题——锁屏/通知栏播放控件失效、推送太吵、该通知的不通知。
-- 正例（`10_95`, 2★）：`When I show notifications it removes the feature to play the song completely when it stops`
-- 反例（`10_8`, 3★）：`you have to listen to ads every few songs` → 界面内广告 → `ads`。
+#### 2.2 `notifications`
+**Definition:** problems with notifications and pushes themselves — lock-screen / notification-bar playback controls that stop working, too many pushes, missing notifications.
+- Positive (`10_95`, 2★): `When I show notifications it removes the feature to play the song completely when it stops`
+- Negative (`10_8`, 3★): `you have to listen to ads every few songs` → in-app advertising → `ads`.
 
-### 3. `function_content` 功能与内容
+### 3. `function_content`
 
-#### 3.1 `missing_feature` 功能缺失
-**定义**：想要的能力不存在，或明确要求「加回来」某个具体功能（文件夹、睡眠定时、歌词、桌面控件、关掉新设计）。
-- 正例（`10_13`, 4★）：`On the app, you can't create folders for your playlists.`
-- 反例（`10_216`, 2★）：`I am no longer able to quickly find the music and artists` → 是「找不到」→ `navigation`。
+#### 3.1 `missing_feature`
+**Definition:** a capability the user wants does not exist, or a specific feature is explicitly asked to be brought back (folders, sleep timer, lyrics, home-screen widget, an opt-out of the new design).
+- Positive (`10_13`, 4★): `On the app, you can't create folders for your playlists.`
+- Negative (`10_216`, 2★): `I am no longer able to quickly find the music and artists` → "cannot find" → `navigation`.
 
-#### 3.2 `content_recommendation` 内容与推荐质量
-**定义**：推荐/算法质量差（重复、推不想听的、把不想听的塞进歌单）、shuffle 老是那几首、曲库缺歌、搜索匹配不准。
-- 正例（`10_52`, 4★）：`the shuffle plays the same handful of songs every time`
-- 反例（`10_202`, 1★）：`they need to bring back the previous version` → 指整体改版 → `navigation`。
+#### 3.2 `content_recommendation`
+**Definition:** recommendation / algorithm quality is poor (repetitive, recommending what the user skips, inserting unwanted tracks into playlists), shuffle plays the same few songs, catalogue gaps, bad search matching.
+- Positive (`10_52`, 4★): `the shuffle plays the same handful of songs every time`
+- Negative (`10_202`, 1★): `they need to bring back the previous version` → about the redesign → `navigation`.
 
-### 4. `monetisation` 商业化
+### 4. `monetisation`
 
-#### 4.1 `ads` 广告
-**定义**：广告的数量/频率/时机/位置烦人；免费层因广告体验差；付费后仍有广告/推广卡。
-- 正例（`10_74`, 2★）：`There is too many ads... 4 ads for every 3 songs is too much`
-- 反例（`10_111`, 2★）：`Takes my money for minimal work` → 钱与价值 → `pricing_subscription`。
+#### 4.1 `ads`
+**Definition:** the amount, frequency, timing or placement of ads is annoying; the free tier is unusable because of ads; ads or sponsored cards persist after paying.
+- Positive (`10_74`, 2★): `There is too many ads... 4 ads for every 3 songs is too much`
+- Negative (`10_111`, 2★): `Takes my money for minimal work` → money vs value → `pricing_subscription`.
 
-#### 4.2 `pricing_subscription` 定价与订阅
-**定义**：价格、涨价值不值、免费/付费差异、试用与取消、订阅条款不清。
-- 正例（`10_111`, 2★）：`Takes my money for minimal work, if it works at all.`
-- 反例（`10_24`, 1★）：`Ads everywhere, I played one song, and had 3 30 second ads` → `ads`。
+#### 4.2 `pricing_subscription`
+**Definition:** price, value for money, free/paid differences, trial and cancellation, unclear subscription terms.
+- Positive (`10_111`, 2★): `Takes my money for minimal work, if it works at all.`
+- Negative (`10_24`, 1★): `Ads everywhere, I played one song, and had 3 30 second ads` → `ads`.
 
-### 5. `service_governance` 服务与治理
+### 5. `service_governance`
 
-#### 5.1 `support_account` 客服与账号
-**定义**：登录/登出、账号同步、换设备、支付方式绑定失败、被降级/封号、客服无回应或踢皮球。
-- 正例（`10_152`, 1★）：`tried updating payment information, but Spotify's barely functional software wouldn't accept the new payment method`
-- 反例（`10_41`, 1★）：`Crashes, none stop.` → `crash`。
+#### 5.1 `support_account`
+**Definition:** sign-in / sign-out, account sync, switching devices, payment method failing to bind, account downgraded or banned, support not responding or passing the blame around.
+- Positive (`10_152`, 1★): `tried updating payment information, but Spotify's barely functional software wouldn't accept the new payment method`
+- Negative (`10_41`, 1★): `Crashes, none stop.` → `crash`.
 
-### 6. `none` 无问题
-**定义**：没有可执行的问题——纯夸奖、只描述使用场景、只有情绪没有具体对象。
-- 正例（`10_162`, 5★）：`I've been using Spotify for a year now and I love it.`
-- 反例（`10_37`, **5★**）：`I don't like the recent updates. I can't access my stations from the homepage now!` → 星级高但有具体抱怨 → `navigation`。**星级不等于标签（R3）。**
+### 6. `none`
+**Definition:** no actionable issue — pure praise, only describing a usage scenario, or pure emotion with no identifiable object.
+- Positive (`10_162`, 5★): `I've been using Spotify for a year now and I love it.`
+- Negative (`10_37`, **5★**): `I don't like the recent updates. I can't access my stations from the homepage now!` → high rating, but a concrete complaint → `navigation`. **The star rating is not the label (R3).**
 
-## 3. 判定规则
+## 3. Decision rules
 
-| # | 规则 |
+| # | Rule |
 |---|---|
-| **R1** | 一条评论 = 一个 `category`。多问题不拆条，避免重复计数。 |
-| **R2** | 多个问题时，选「用户会因此卸载/降星的那个」；并列则选着墨最多的；再并列选先出现的。 |
-| **R3** | **星级不参与判定**。5★ 可以带抱怨（照标抱怨类），1★ 也可以是纯情绪（标 `none`）。 |
-| **R4** | 只标「可执行的问题」。纯发泄、纯描述、纯推荐语 → `none`。 |
-| **R5** | 广告体验 → `ads`；价格/条款/值不值 → `pricing_subscription`。 |
-| **R6** | 通知与推送行为 → `notifications`；界面内广告位 → `ads`。 |
-| **R7** | 布局/找不到/不直观/要求回滚旧版 → `navigation`；某个能力不存在 → `missing_feature`。 |
-| **R8** | 慢/卡 → `performance`；播出错（跳、停、无声、离线失效）→ `playback_offline`；app 退出/卡死 → `crash`。 |
-| **R9** | 账号访问、支付方式绑定失败、客服 → `support_account`；价格与订阅条款 → `pricing_subscription`。 |
-| **R10** | `evidence` 必须逐字摘自评论（可截断，用 `...` 连接，不改写、不拼接）。找不到逐字证据 → `confidence` ≤ 0.4。 |
-| **R11** | 犹豫时：先按 R2 选，再把 `confidence` 压到 < 0.6，并把纠结原因写进 gold 表的 `notes` 列。 |
+| **R1** | One review = one `category`. Multi-issue reviews are not split, to avoid double counting. |
+| **R2** | When several issues appear, label the one that would make the user uninstall or drop a star; if tied, the one with the most text; if still tied, the one mentioned first. |
+| **R3** | **The star rating does not decide the label.** A 5★ review can contain a complaint (label the complaint); a 1★ review can be pure emotion (label `none`). |
+| **R4** | Label only actionable issues. Pure venting, pure description, pure recommendation → `none`. |
+| **R5** | Ad experience → `ads`; price / terms / value for money → `pricing_subscription`. |
+| **R6** | Notification and push behaviour → `notifications`; in-app ad placements → `ads`. |
+| **R7** | Layout / cannot find / not intuitive / roll back the redesign → `navigation`; a capability does not exist → `missing_feature`. |
+| **R8** | Slow or laggy → `performance`; playback goes wrong (skips, stops, no sound, offline fails) → `playback_offline`; app exits or hangs → `crash`. |
+| **R9** | Account access, payment method failing to bind, support → `support_account`; price and subscription terms → `pricing_subscription`. |
+| **R10** | `evidence` must be copied verbatim from the review (may be truncated, `...` joins fragments, never paraphrased or stitched together). If no verbatim evidence exists, set `confidence` ≤ 0.4. |
+| **R11** | When unsure: apply R2, then set `confidence` < 0.6 and record the reason in the `notes` column of the gold CSV. |
 
-## 4. `severity` 锚点（1–5）
+## 4. `severity` anchors (1–5)
 
-| 分 | 含义 | 例子 |
+| Score | Meaning | Example |
 |---|---|---|
-| 5 | 完全不能用 / 丢数据 / 丢钱 | 登不进去、放不出声、被重复扣费 |
-| 4 | 核心流程坏了，只能绕 | 每首歌播一半就断、离线下载播不了 |
-| 3 | 能力受限，要多次操作或换路 | 找不到歌单、搜索不准、shuffle 乱 |
-| 2 | 明显摩擦，但任务能完成 | 广告太多、推送太烦 |
-| 1 | 外观/细节抱怨 | 图标丑、深色模式刺眼、文案机翻 |
+| 5 | Unusable / data or money lost | cannot sign in, no audio at all, double charged |
+| 4 | Core flow broken, only workarounds | every song cuts out halfway, offline downloads will not play |
+| 3 | Capability limited, extra steps needed | cannot find a playlist, bad search, broken shuffle |
+| 2 | Clear friction, task still achievable | too many ads, annoying pushes |
+| 1 | Cosmetic / detail complaint | ugly icon, harsh dark mode, machine-translated strings |
 
-> 排序用 `占比 × 平均严重度`（Day 8 落地），所以 severity 的绝对校准比精确更重要：**同类之间要一致**。
+> Ranking uses `share × mean severity` (landed on Day 8), so calibration between items of the same category matters more than absolute precision.
 
-## 5. `funnel_stage` 影响环节
+## 5. `funnel_stage`
 
-| 取值 | 含义 | 判定线索 |
+| Value | Meaning | Cue |
 |---|---|---|
-| `acquisition` | 还没装/刚想装就流失 | 提到「听说/朋友推荐/对比别的 App 后不想试」 |
-| `activation` | 装了但没成功用起来 | 首次打开就崩、注册/导入歌单失败、找不到入口 |
-| `retention` | 日常使用中被磨掉 | 「用了 X 年，最近…」「一直…」 |
-| `monetisation` | 影响付费/续订/取消 | 提到 premium、价格、取消订阅、免费层受限 |
+| `acquisition` | lost before installing / while deciding | "heard about it", "friend recommended", "compared with other apps and did not try" |
+| `activation` | installed, never got it working | crash on first open, sign-up or playlist import fails, cannot find the entry point |
+| `retention` | eroded during daily use | "used it for X years, but lately", "every time" |
+| `monetisation` | affects paying, renewing or cancelling | mentions premium, price, cancelling, free-tier limits |
 
-判定顺序：**问题发生在哪个环节会让用户走**。一次崩溃在首次打开 = `activation`；同样崩溃发生在日常使用 = `retention`。`pricing_subscription` / `ads` 默认 `monetisation`，除非评论明确说「因为广告所以不装」→ `acquisition`。
+Decision order: **at which stage would this issue make the user leave**. A crash on first open = `activation`; the same crash in daily use = `retention`. `pricing_subscription` and `ads` default to `monetisation`, unless the review explicitly says "because of the ads I did not install it" → `acquisition`.
 
-## 6. 输出格式（模型必须返回这一个 JSON 对象）
+## 6. Output contract (the model must return exactly one JSON object)
 
 ```json
 {
@@ -148,14 +148,14 @@
 }
 ```
 
-- `category` 必须是 §1 的 6 个取值之一；`subtype` 必须是 10 个子类之一，**`category = "none"` 时 `subtype` 为 `null`**。
-- `is_new` 在抽取阶段一律 `null`：它是**版本层面**的属性（这个版本才出现 vs 之前就有），Day 8 用粗化后的版本区间算，不由单条评论判断。
-- 解析失败 → 重试；仍失败 → 记为 `category = "parse_error"` 并写 `logs/repair.log`（不混进统计）。
+- `category` must be one of the 6 values in §1; `subtype` must be one of the 10 subtypes, and **`subtype` is `null` when `category` is `none`**.
+- `is_new` is always `null` at extraction time: it is a **version-level** property (new in this release vs already present), computed on Day 8 from coarsened version windows, never from a single review.
+- Unparseable output → retry; if it still fails, record `category = "parse_error"` and append to `logs/repair.log` (excluded from statistics).
 
-## 7. 已知歧义 / 待确认（Day 5 标注后回来改）
+## 7. Known ambiguities / open questions (revisit after Day 5 annotation)
 
-1. **`none` 桶进不进混淆矩阵？** 暂定：进，作为第 6 行/列单独报，5 大类指标仍按 5 类算。标注 50 条后看 `none` 有多少条再定。
-2. **多问题只留一个主标签**会系统性低估总量（例如「又崩又有广告」只记崩溃）。报告 limitations 里必须写。
-3. **`playback_offline` 合并了「播放故障」和「离线下载」**，粒度偏粗；如果错标集中在这里，Day 6 拆成两个子类（仍算同一大类，不影响 RQ1）。
-4. **shuffle 归 `content_recommendation`** 是权宜：它既是播放行为也是推荐质量。按「用户抱怨的是选歌逻辑」判。
-5. **`none` 与低置信度可能混淆**：读不懂的评论标 `none` + 低 confidence，而不是硬猜。
+1. **Does `none` belong in the confusion matrix?** Working assumption: yes, reported as an extra row/column, while the 5-category metrics stay 5-category. Decide after seeing how many `none` items the 50 gold reviews actually contain.
+2. **One primary label per review** systematically under-counts total volume (e.g. "it crashes and the ads are awful" is recorded as a crash only). This must appear in the report's limitations.
+3. **`playback_offline` merges "playback failure" and "offline download"**, which is coarse. If mislabels concentrate here, split it into two subtypes on Day 6 (same category, so RQ1 is unaffected).
+4. **Shuffle is filed under `content_recommendation`** as a compromise: it is both a playback behaviour and a recommendation-quality problem. Judge by "what the user is complaining about: the selection logic".
+5. **`none` vs low confidence** can be confused: label `none` with low confidence rather than guessing an issue.

@@ -1,14 +1,14 @@
 # Codebook changelog
 
-每次改码本都往这里加一行：**为什么改**比改了什么更重要（报告里要能讲出「标注标准是迭代出来的」）。
+One row per change, and **why** matters more than what: the report has to show that the annotation standard was iterated, not invented once.
 
-| 日期 | 版本 | 改动 | 原因 | 影响 |
+| Date | Version | Change | Reason | Effect |
 |---|---|---|---|---|
-| 2026-11-29 | v0 | 建立 5 大类 / 10 子类；新增 `none` 桶；确定 severity 1–5 锚点与 `funnel_stage` 判定顺序；`evidence` 必须逐字 | Day 1 建码本，作为抽取 prompt 与人工标注的共同依据 | 待 Day 5 标注 50 条后检验；`none` 是否进混淆矩阵见 codebook §7 |
+| 2026-11-29 | v0 | Created 5 categories / 10 subtypes; added the `none` bucket; fixed severity anchors 1–5 and the funnel-stage decision order; `evidence` must be verbatim | Day 1: the codebook is the shared basis for both the extraction prompt and the hand annotation | To be validated on the 50 gold reviews (Day 5); whether `none` enters the confusion matrix is open, see codebook §7 |
 
-## 已定但还没验证的假设（Day 5 回来打勾）
+## Assumptions set today, to be checked on Day 5
 
-- [ ] 10 个子类够用：标注 50 条时有没有「哪类都放不进去」的评论？
-- [ ] `none` 桶实际占比：如果 5★ 里 `none` 很少，说明「纯夸奖」假设偏乐观。
-- [ ] `playback_offline` 是否需要拆成「播放故障 / 离线下载」。
-- [ ] severity 锚点在 3 分和 4 分之间是否分得清（最容易糊的一段）。
+- [ ] 10 subtypes are enough: does any review in the 50 fail to fit any of them?
+- [ ] Real share of `none`: if 5★ reviews rarely turn out to be `none`, the "pure praise" assumption was too optimistic.
+- [ ] Does `playback_offline` need splitting into "playback failure" / "offline download"?
+- [ ] Can severity 3 and severity 4 be told apart reliably? That is the boundary most likely to blur.
