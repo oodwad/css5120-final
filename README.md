@@ -45,8 +45,8 @@ final/
 │   └── build_datasets.py   # reproducible data split (fixed seed)
 ├── eval/                   # Day 5–7
 ├── out/                    # rows.csv (Day 3)
-├── logs/                   # repair.log (Day 3)
-├── agent_logs/             # one key interaction per session
+├── logs/                   # program runtime log (repair.log, Day 3) — NOT the course agent logs
+├── agent_logs/             # course deliverable: one curated interaction per session
 ├── skill/                  # SKILL.md (Day 10)
 └── demo/                   # slides + script (Day 11)
 ```
