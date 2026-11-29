@@ -117,11 +117,10 @@ Each entry has a **definition**, its **typical manifestations** (useful while de
 | **R3** | **The star rating does not decide the label.** A 5★ review can contain a complaint (label the complaint); a 1★ review can be pure emotion (label `none`). |
 | **R4** | Label only actionable issues. Pure venting, pure description, pure recommendation → `none`. **A complaint used rhetorically to praise the present — past friction, resolved or traded away ("I used to ration my skips, now I pay") — is not an issue.** |
 | **R5** | **A basic control moved behind the paid tier** (shuffle-off, the queue, a skip limit) is `monetisation`, not `function_content` — even when the review phrases it as "bring the feature back". The capability exists; what changed is who may use it. |
-| **R6** | Notification and push behaviour → `usability`; in-app ad placements → `monetisation`. |
+| **R6** | Reserve `monetisation` for the price and the ad load itself. A complaint about how the app communicates (pushes, notifications) is `usability`; a complaint about access — signing in, a payment method that will not bind, support — is `service_governance`. |
 | **R7** | **The test is "is the result wrong, or is the entry missing?"** A search that returns a playlist instead of the track, or a filter that returns the wrong items → `function_content`. A feature you cannot locate or that needs extra taps → `usability`. A capability that never existed → `function_content`. |
-| **R8** | **Anything malfunctioning in the app's own operation is `stability`**: a crash, slowness, wrong playback, or **a control that stops responding or disappears**. The distinctions among them only change `severity` (§4). |
-| **R9** | Account access, a payment method that will not bind, support → `service_governance`; price and subscription terms → `monetisation`. |
-| **R10** | `evidence` must be copied verbatim from the review — truncation is fine, `...` may join fragments, but never paraphrase or stitch. When the label is genuinely uncertain, apply R2, set `confidence` below 0.6 and write the reason in `notes`. When no verbatim quote exists at all, set `confidence` ≤ 0.4. |
+| **R8** | A crash, slowness, wrong playback and a dead or vanished control are **one** label (`stability`) — they differ only in `severity` (§4). Do not move a symptom into `usability` just because it surfaced as a button. |
+| **R9** | `evidence` must be copied verbatim from the review — truncation is fine, `...` may join fragments, but never paraphrase or stitch. When the label is genuinely uncertain, apply R2, set `confidence` below 0.6 and write the reason in `notes`. When no verbatim quote exists at all, set `confidence` ≤ 0.4. |
 
 ## 4. `severity` — a ladder, not an anchor table (1–5)
 
@@ -171,5 +170,5 @@ The test is always evidence from the text. `10_475` asks for three options and n
 1. **One primary label per review** systematically under-counts total volume: "it crashes and the ads are awful" is recorded as a crash only. This belongs in the report's limitations section.
 2. **`shuffle` sits on a category boundary.** It is filed under `function_content` because the complaint is about the selection logic; a complaint about playback order itself is `stability`. Judge by what the user is complaining about.
 3. **`none` and low confidence can be confused.** Label `none` with low confidence rather than guessing an issue.
-4. **Evidence is a substring, and the model may paraphrase.** The extraction step has to verify the quote against the review text rather than trust the prompt; when no verbatim quote exists, `confidence` is capped at 0.4 (R10).
+4. **Evidence is a substring, and the model may paraphrase.** The extraction step has to verify the quote against the review text rather than trust the prompt; when no verbatim quote exists, `confidence` is capped at 0.4 (R9).
 5. **A lock-screen control sits on two rules.** R6 sends notification behaviour to `usability`, R8 sends any control that stops responding to `stability`. A playback control in the notification shade that stops working matches both. Working assumption: it is a control first, so `stability`.
