@@ -33,8 +33,7 @@ SEED_DEMO = 7
 GOLD_COLUMNS = [
     "review_id", "content", "score", "RC_ver",
     "category",    # REQUIRED: stability | usability | function_content | monetisation | service_governance | none
-    "subtype",     # optional detail, see codebook
-    "severity",    # optional 1-5
+    "severity",    # REQUIRED 1-5 on the codebook ladder: it is half of RQ2 (share x mean severity)
     "notes",       # "why I hesitated", collected into notes_err.md
 ]
 
@@ -84,8 +83,20 @@ def main() -> int:
 
     for col in GOLD_COLUMNS[4:]:
         gold[col] = ""                      # left blank on purpose: to be filled by hand
+    # never clobber hand labels: rebuilding after Day 5 would silently wipe the gold set
+    gold_path = data_dir / "gold_50.csv"
+    if gold_path.exists():
+        previous = pd.read_csv(gold_path)
+        if "category" in previous.columns:
+            values = previous["category"].dropna().astype(str).str.strip()
+            filled = bool(values.ne("").any())
+            if filled:
+                print("[STOP] gold_50.csv already carries hand labels; refusing to overwrite it.")
+                print("       Delete or move it first if you really mean to rebuild the gold set.")
+                return 1
+
     gold = gold[GOLD_COLUMNS]
-    gold.to_csv(data_dir / "gold_50.csv", index=False, encoding="utf-8-sig")
+    gold.to_csv(gold_path, index=False, encoding="utf-8-sig")
 
     # -------------------------------------------------- 3. demo sample (live demo)
     # one review per star level, drawn from the NON-gold pool so that the demo
