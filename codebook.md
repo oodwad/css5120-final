@@ -1,4 +1,4 @@
-# Codebook v0.2 — Issue taxonomy for Spotify app reviews
+# Codebook v0.3 — Issue taxonomy for Spotify app reviews
 
 > Version **v0.3** · Created 2026-11-29 · Change history: `codebook_changelog.md` · Scope and locked decisions: `PROJECT_CONTEXT.md`
 
@@ -88,7 +88,7 @@ Each entry has a **definition**, its **typical manifestations** (useful while de
 
 - Positive, ads (`10_74`, 2★): `There is too many ads... 4 ads for every 3 songs is too much`
 - Positive, paywalled control (`10_746`, 4★): `is it really necessary to make the queue and the option to turn off the shuffle a premium feature`
-- Negative (`10_24`, 1★): `Ads everywhere, I played one song, and had 3 30 second ads` → same category, different manifestation — see R5
+- Negative (`10_24`, 1★): `Ads everywhere, I played one song, and had 3 30 second ads` → still `monetisation`: ads and price share the category, so this is not a boundary case, only a different manifestation.
 
 ### 5. `service_governance` — accounts and support
 
@@ -116,13 +116,12 @@ Each entry has a **definition**, its **typical manifestations** (useful while de
 | **R2** | When several issues appear, label the one that would make the user uninstall or drop a star; if tied, the one with the most text; if still tied, the one mentioned first. |
 | **R3** | **The star rating does not decide the label.** A 5★ review can contain a complaint (label the complaint); a 1★ review can be pure emotion (label `none`). |
 | **R4** | Label only actionable issues. Pure venting, pure description, pure recommendation → `none`. **A complaint used rhetorically to praise the present — past friction, resolved or traded away ("I used to ration my skips, now I pay") — is not an issue.** |
-| **R5** | Ad annoyance and "is it worth the money" are both `monetisation`, as is **a basic control moved behind the paid tier** (shuffle-off, queue, skip limit) — even when the review phrases it as "bring the feature back". The distinction between them only matters for `severity` and the Fix List wording. |
+| **R5** | **A basic control moved behind the paid tier** (shuffle-off, the queue, a skip limit) is `monetisation`, not `function_content` — even when the review phrases it as "bring the feature back". The capability exists; what changed is who may use it. |
 | **R6** | Notification and push behaviour → `usability`; in-app ad placements → `monetisation`. |
 | **R7** | **The test is "is the result wrong, or is the entry missing?"** A search that returns a playlist instead of the track, or a filter that returns the wrong items → `function_content`. A feature you cannot locate or that needs extra taps → `usability`. A capability that never existed → `function_content`. |
 | **R8** | **Anything malfunctioning in the app's own operation is `stability`**: a crash, slowness, wrong playback, or **a control that stops responding or disappears**. The distinctions among them only change `severity` (§4). |
 | **R9** | Account access, a payment method that will not bind, support → `service_governance`; price and subscription terms → `monetisation`. |
-| **R10** | `evidence` must be copied verbatim from the review (may be truncated, `...` joins fragments, never paraphrased or stitched together). If no verbatim evidence exists, set `confidence` ≤ 0.4. |
-| **R11** | When unsure: apply R2, then set `confidence` < 0.6 and record the reason in the `notes` column of the gold CSV. |
+| **R10** | `evidence` must be copied verbatim from the review — truncation is fine, `...` may join fragments, but never paraphrase or stitch. When the label is genuinely uncertain, apply R2, set `confidence` below 0.6 and write the reason in `notes`. When no verbatim quote exists at all, set `confidence` ≤ 0.4. |
 
 ## 4. `severity` — a ladder, not an anchor table (1–5)
 
@@ -167,9 +166,10 @@ The test is always evidence from the text. `10_475` asks for three options and n
 - `is_new` is always `null` at extraction time: it is a **version-level** property (new in this release vs already present), computed on Day 8 from coarsened version windows, never from a single review.
 - Unparseable output → retry; if it still fails, record `category = "parse_error"` and append to `logs/repair.log` (excluded from statistics).
 
-## 6. Known limitations and open questions
+## 7. Known limitations and open questions
 
 1. **One primary label per review** systematically under-counts total volume: "it crashes and the ads are awful" is recorded as a crash only. This belongs in the report's limitations section.
 2. **`shuffle` sits on a category boundary.** It is filed under `function_content` because the complaint is about the selection logic; a complaint about playback order itself is `stability`. Judge by what the user is complaining about.
 3. **`none` and low confidence can be confused.** Label `none` with low confidence rather than guessing an issue.
 4. **Evidence is a substring, and the model may paraphrase.** The extraction step has to verify the quote against the review text rather than trust the prompt; when no verbatim quote exists, `confidence` is capped at 0.4 (R10).
+5. **A lock-screen control sits on two rules.** R6 sends notification behaviour to `usability`, R8 sends any control that stops responding to `stability`. A playback control in the notification shade that stops working matches both. Working assumption: it is a control first, so `stability`.
