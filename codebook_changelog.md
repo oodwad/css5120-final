@@ -1,6 +1,6 @@
 # Codebook changelog
 
-One row per change, and **why** matters more than what: the report has to show that the annotation standard was iterated, not invented once.
+One row per change: what changed, why, and what it affected.
 
 | Date | Version | Change | Reason | Effect |
 |---|---|---|---|---|

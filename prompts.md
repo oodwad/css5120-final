@@ -3,7 +3,7 @@
 Only prompts that shaped something we submit: the codebook, the pipeline, the datasets, the app.
 Housekeeping exchanges (repo boundaries, log formatting, tooling questions) are **not** logged here; they live in `agent_logs/`.
 
-The entries below are translated from the messages as sent (the working language of the session was Chinese). Two of them are challenges to a design rather than requests to build something — a context, an observation, and a demand for justification, which is what made them usable: each one forced a claim to be defended or dropped.
+Entries are translated from the messages as sent; the working language of the session was Chinese. P-02 and P-03 are challenges to a design rather than requests to build something.
 
 | # | Prompt | What it changed |
 |---|---|---|
