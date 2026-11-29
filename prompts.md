@@ -12,7 +12,7 @@ Entries marked *instruction form* began as a review question and are recorded as
 
 ## Product prompt (runtime)
 
-Not written yet. From Day 2 this section holds the exact text `src/extract.py` sends to the model (codebook §1–§3 plus the output contract in §6), so the report can quote it.
+Not written yet. From Day 2 this section holds the exact text `src/extract.py` sends to the model (codebook §1–§3 plus the output contract in §5), so the report can quote it.
 
 ## Rule
 

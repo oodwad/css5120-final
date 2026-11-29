@@ -1,7 +1,6 @@
 # Codebook v0.2 — Issue taxonomy for Spotify app reviews
 
-> Version **v0.2** · Created 2026-11-29 (Day 1), revised twice on 2026-11-29 after a 25-item pilot round
-> Change history: `codebook_changelog.md`. Scope and locked decisions: `PROJECT_CONTEXT.md`.
+> Version **v0.3** · Created 2026-11-29 · Change history: `codebook_changelog.md` · Scope and locked decisions: `PROJECT_CONTEXT.md`
 
 ## 0. Who reads this
 
@@ -18,7 +17,6 @@ One set of labels serves three consumers, so every definition has to be short en
 | Field | Values | Used for |
 |---|---|---|
 | `category` (required) | `stability` / `usability` / `function_content` / `monetisation` / `service_governance` / `none` | RQ1 (per-category P/R/F1), RQ2 (priority ranking), and the Fix List |
-| `funnel_stage` | `acquisition` / `activation` / `retention` / `monetisation` | the "affected stage" column of the Fix List |
 | `severity` | integer 1–5 | priority ranking (share × mean severity) — **half of RQ2**, see §4 |
 | `confidence` | 0.0–1.0 | rows below 0.6 get human review; also reported as the "unreliable zone" |
 | `evidence` | verbatim quote, ≤ 25 words | proves the label is not invented |
@@ -43,7 +41,7 @@ Each entry has a **definition**, its **typical manifestations** (useful while de
 
 **Definition:** the app's own operation fails. It terminates, hangs, runs slowly, plays audio wrongly, **or a control / function stops responding or disappears**. The failure is in *how the app runs* — not in what it offers, how it is laid out, or what it costs.
 
-**Typical manifestations** (all the same category — they differ in `severity` and `funnel_stage`, not in label):
+**Typical manifestations** (all the same category — they differ in `severity`, not in label):
 - *crash* — the app disappears or hangs: `Crashes, none stop.`
 - *performance* — works, but slowly: `sometimes it takes up to 30 seconds to even begin`
 - *playback / output* — skips, restarts, no audio, offline downloads that will not play, wrong progress, sound that degrades while the track plays (choppy, muffled, low bitrate)
@@ -153,23 +151,11 @@ The test is always evidence from the text. `10_475` asks for three options and n
 
 > Ranking uses `share × mean severity`, and **RQ2 compares the resulting priority order against one built from human labels**, so `severity` is a research variable, not decoration.
 
-## 5. `funnel_stage`
-
-| Value | Meaning | Cue |
-|---|---|---|
-| `acquisition` | lost before installing / while deciding | "heard about it", "friend recommended", "compared with other apps and did not try" |
-| `activation` | installed, never got it working | crash on first open, sign-up or playlist import fails, cannot find the entry point |
-| `retention` | eroded during daily use | "used it for X years, but lately", "every time" |
-| `monetisation` | affects paying, renewing or cancelling | mentions premium, price, cancelling, free-tier limits |
-
-Decision order: **at which stage would this issue make the user leave**. A crash on first open = `activation`; the same crash in daily use = `retention`. `monetisation` and ad complaints default to `monetisation`, unless the review explicitly says "because of the ads I did not install it" → `acquisition`.
-
-## 6. Output contract (the model must return exactly one JSON object)
+## 5. Output contract (the model must return exactly one JSON object)
 
 ```json
 {
   "category": "stability",
-  "funnel_stage": "retention",
   "severity": 4,
   "confidence": 0.86,
   "evidence": "Crashes, none stop.",
@@ -181,7 +167,7 @@ Decision order: **at which stage would this issue make the user leave**. A crash
 - `is_new` is always `null` at extraction time: it is a **version-level** property (new in this release vs already present), computed on Day 8 from coarsened version windows, never from a single review.
 - Unparseable output → retry; if it still fails, record `category = "parse_error"` and append to `logs/repair.log` (excluded from statistics).
 
-## 7. Known limitations and open questions
+## 6. Known limitations and open questions
 
 1. **One primary label per review** systematically under-counts total volume: "it crashes and the ads are awful" is recorded as a crash only. This belongs in the report's limitations section.
 2. **`shuffle` sits on a category boundary.** It is filed under `function_content` because the complaint is about the selection logic; a complaint about playback order itself is `stability`. Judge by what the user is complaining about.
