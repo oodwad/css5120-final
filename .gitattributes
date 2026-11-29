@@ -1,0 +1,8 @@
+# Normalise line endings so Windows and any future Linux/Cloud deploy do not fight.
+* text=auto eol=lf
+
+# Binary assets: never touch
+*.docx binary
+*.pdf  binary
+*.png  binary
+*.jpg  binary

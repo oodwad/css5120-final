@@ -1,0 +1,20 @@
+# --- local environment ---
+.venv/
+__pycache__/
+*.pyc
+
+# --- secrets: never in git (no inline comments in this file!) ---
+.env
+.streamlit/secrets.toml
+
+# --- local-only reference material (NOT part of the submission) ---
+PROJECT_CONTEXT.md
+GUIDE_final_project_11days.md
+devlog.md
+Final Proposal-Group 7.docx
+
+# --- OS noise ---
+.DS_Store
+Thumbs.db
+CLAUDE.md
+
