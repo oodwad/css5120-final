@@ -1,25 +1,25 @@
 # Codebook v0.3 — Issue taxonomy for Spotify app reviews
 
-> Version **v0.3** · Created 2026-11-29 · Change history: `codebook_changelog.md` · Scope and locked decisions: `PROJECT_CONTEXT.md`
+> Version **v0.3** · Created 2026-11-29 · Change history: `codebook_changelog.md`
 
 ## 0. Who reads this
 
-1. **The model** — §1–§3 are the extraction prompt.
+1. **The model** — §1–§5 are the extraction prompt, sent verbatim. The only text around it is one line naming the task, because a codebook handed over without one reads as reference material rather than an instruction.
 2. **The human coder (me)** — the 50 gold reviews are labelled with the same rules.
 3. **Readers (instructor / interviewer)** — the report has to say in one sentence what "stability" means.
 
-**One primary category per review** (R1). Unit of analysis = one review; aggregation = category × version window.
+**The unit of analysis is one review**: one label per review (R1). Aggregation happens later, by category within a version window.
 
 ## 1. Label space
 
-| Field | Values | Used for |
+| Field | Values | What it is |
 |---|---|---|
-| `category` (required) | `stability` / `usability` / `function_content` / `monetisation` / `service_governance` / `none` | RQ1 (per-category P/R/F1), RQ2 (priority ranking), the Fix List |
-| `severity` | integer 1–5 | priority ranking (share × mean severity), half of RQ2 — see §4 |
-| `confidence` | 0.0–1.0 | the model's self-report; calibrated against the gold set — see §6 |
+| `category` (required) | `stability` / `usability` / `function_content` / `monetisation` / `service_governance` / `none` | what the review is about — §2 |
+| `severity` | integer 1–5 | what the issue costs the user — §4 |
+| `confidence` | 0.0–1.0 | the model's own self-report |
 | `evidence` | verbatim quote, ≤ 25 words | proves the label is not invented |
 
-`none` is the "**no actionable issue**" bucket, not a sixth issue type. About 8% of this corpus falls there, almost all of it 4–5★. It is reported as an extra row of the confusion matrix; the five category metrics stay five-category.
+`none` is the "**no actionable issue**" bucket, not a sixth issue type. When nothing actionable is present it is the correct answer, not a failure to decide (§2.6).
 
 ## 2. Five categories
 
@@ -108,7 +108,7 @@ Each entry has a definition, its typical manifestations (never recorded as a fie
 | **R6** | boundary | `monetisation` covers the price and the ad load itself. A complaint about how the app communicates (pushes, notifications) is `usability`; a complaint about access — signing in, a payment method that will not bind, support — is `service_governance`. |
 | **R7** | boundary | The test is **"is the result wrong, or is the entry missing?"** A search that returns a playlist instead of the track, or a filter that returns the wrong items → `function_content`. A feature you cannot locate or that needs extra taps → `usability`. A capability that never existed → `function_content`. |
 | **R8** | boundary | A crash, slowness, wrong playback and a dead or vanished control are **one** label (`stability`); they differ only in `severity` (§4). Do not move a symptom into `usability` because it surfaced as a button. |
-| **R9** | evidence | `evidence` is copied verbatim from the review: truncation is allowed, `...` may join fragments, paraphrase and stitching are not. A label with no verbatim quote is capped at `confidence` 0.4. When a review genuinely fits two categories, apply R2 and record the conflict in `notes`. `confidence` is the model's self-report; the human coder does not score it. |
+| **R9** | evidence | `evidence` is copied verbatim from the review: truncation is allowed, `...` may join fragments, paraphrase and stitching are not. A label with no verbatim quote is capped at `confidence` 0.4. When a review genuinely fits two categories, apply R2. `confidence` is the model's self-report; the human coder does not score it. |
 
 ## 4. `severity` — a five-step ladder (1–5)
 
@@ -133,8 +133,6 @@ Score from evidence in the text: `10_475` asks for three options and never says 
 
 **Calibration:** score the consequence, not the code — what the user can no longer do, not how hard it would be to repair.
 
-Ranking uses `share × mean severity`; RQ2 compares the resulting priority order against one built from human labels.
-
 ## 5. Output contract (the model returns exactly one JSON object)
 
 ```json
@@ -149,7 +147,6 @@ Ranking uses `share × mean severity`; RQ2 compares the resulting priority order
 
 - `category` is one of the 6 values in §1. The manifestations in §2 are routes to a category, not additional fields.
 - `is_new` is always `null` at extraction time: it is a version-level property, computed on Day 8 from coarsened version windows, never from a single review.
-- Unparseable output → retry; if it still fails, record `category = "parse_error"` and append to `logs/repair.log`, excluded from statistics.
 
 ## 6. Known limitations and open questions
 
