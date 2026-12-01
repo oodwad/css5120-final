@@ -8,14 +8,14 @@ Turn 1,000 Spotify app-store reviews into a ranked "what to fix in the next rele
 
 ## Where the project stands
 
-**Day 2 (2026-11-30) done: single-review extraction.** Data, codebook and one working extraction call exist. There is **no `app.py` yet** (Day 4) and nothing is batched yet (Day 3).
-Testable today: the dataset files, Streamlit, and `python -m src.extract --review-id 10_41`.
+**Day 3 (2026-12-01) done: the batch.** All 1,000 reviews are labelled in `out/rows.csv` — 0 parse failures, 13m26s, $0.19, codebook v0.4. There is **no `app.py` yet** (Day 4).
+Testable today: `python -m src.extract --review-id 10_41` (one review, costs a fraction of a cent).
 
 | Milestone | Date | Status |
 |---|---|---|
 | Foundations: data + codebook + environment | 11/29 | ✅ |
 | Single-review extraction | 11/30 | ✅ |
-| Batch + validation/retry (`out/rows.csv`) | 12/1 | ⬜ |
+| Batch + validation/retry (`out/rows.csv`) | 12/1 | ✅ 1,000 rows, 0 failures |
 | Web app v1 | 12/2 | ⬜ |
 | Label 50 gold reviews | 12/3–12/4 | 🟡 10/50 |
 | Evaluation (RQ1/RQ2) | 12/5 | ⬜ |
@@ -29,7 +29,7 @@ Testable today: the dataset files, Streamlit, and `python -m src.extract --revie
 ```
 final/
 ├── app.py                  # Streamlit entry point (Day 4)
-├── codebook.md             # ★ codebook v0.3: 5 categories, 9 rules by kind, severity ladder
+├── codebook.md             # ★ codebook v0.4: 5 categories, 9 rules by kind, severity ladder
 ├── codebook_changelog.md   # why the codebook changed, not just what
 ├── prompts.md              # key prompts used during development
 ├── feedback.md             # feedback from the 12/10 presentation (Day 12)
@@ -41,10 +41,11 @@ final/
 ├── src/
 │   ├── schema.py           # what a valid record is: 5 fields, strict
 │   ├── extract.py          # codebook §1–§5 → prompt; one review in, one record out
+│   ├── run.py              # the batch: corpus → out/rows.csv, resumable, append-only
 │   └── build_datasets.py   # reproducible data split (fixed seed)
 ├── eval/                   # Day 5–7
-├── out/                    # rows.csv (Day 3)
-├── logs/                   # program runtime log (repair.log, Day 3) — NOT the course agent logs
+├── out/                    # ★ rows.csv: 1,000 labelled reviews, one row each
+├── logs/                   # repair.log: every retry and final failure — NOT the course agent logs
 ├── agent_logs/             # course deliverable: one curated interaction per session
 ├── skill/                  # SKILL.md (Day 10)
 └── demo/                   # slides + script (Day 11)
@@ -82,6 +83,14 @@ python -m src.extract --review-id 10_41
 ```
 
 Expected: a `[record]` line with five fields, and `[stats]` showing about 2,850 input tokens in one call.
+
+Label the whole corpus (1,000 reviews, about 13 minutes and $0.19):
+
+```bat
+python -m src.run
+```
+
+Expected: one line per review, then `[verify] ok: 1000 rows, ids match the corpus, ...`. Reviews already in `out/rows.csv` are skipped, so re-running resumes instead of repeating. Deleting that file starts over — a deliberate act, because a second full run would put a second set of numbers in circulation.
 
 ## Data
 

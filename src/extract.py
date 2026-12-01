@@ -27,9 +27,9 @@ from openai import OpenAI
 from pydantic import ValidationError
 
 try:  # imported as `src.extract` from the repo root
-    from .schema import Extraction
+    from .schema import Extraction, verbatim_problem
 except ImportError:  # run as a plain script: `python src/extract.py`
-    from schema import Extraction
+    from schema import Extraction, verbatim_problem
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 CODEBOOK = ROOT / "codebook.md"
@@ -49,8 +49,12 @@ class Stats:
     calls: int = 0
     prompt_tokens: int = 0
     completion_tokens: int = 0
+    cache_hit_tokens: int = 0
+    cache_reported: bool = False
     seconds: float = 0.0
     retries: int = 0
+    retry_reasons: list[str] = field(default_factory=list)
+    penalties: list[str] = field(default_factory=list)
     model: str = ""
     failures: list[str] = field(default_factory=list)
 
@@ -59,6 +63,12 @@ class Stats:
             return
         self.prompt_tokens += getattr(usage, "prompt_tokens", 0) or 0
         self.completion_tokens += getattr(usage, "completion_tokens", 0) or 0
+        # Cache hits decide the price (a tenth of a miss), so a cost figure is
+        # only real when the served API reports them. Absent is not zero.
+        hit = getattr(usage, "prompt_cache_hit_tokens", None)
+        if hit is not None:
+            self.cache_hit_tokens += int(hit)
+            self.cache_reported = True
 
 
 class ExtractionError(RuntimeError):
@@ -149,11 +159,12 @@ def extract_one(
     retries: int = 1,
     stats: Stats | None = None,
 ) -> Extraction:
-    """Label one review, retrying once with the validation error handed back.
+    """Label one review, retrying once with the reason for the rejection.
 
-    The retry quotes the reason the record was rejected (a bad label, a missing
-    key, a 30-word quote). Re-asking without it would just resample the same
-    failure.
+    A retry quotes why the record was rejected - a bad label, a missing key, a
+    quote that does not appear in the review. Re-asking without it would just
+    resample the same failure. A quote problem that survives the retry keeps the
+    record and caps its confidence (R9), because the category is still usable.
     """
     if not str(content).strip():
         raise ValueError("empty review text")
@@ -167,6 +178,7 @@ def extract_one(
         {"role": "user", "content": build_user_message(content, score)},
     ]
     problem = ""
+    fallback: Extraction | None = None
 
     for attempt in range(retries + 1):
         started = time.perf_counter()
@@ -192,12 +204,24 @@ def extract_one(
                 problem = f"no json object in the reply: {raw[:160]!r}"
             else:
                 try:
-                    return Extraction.model_validate(obj)
+                    candidate = Extraction.model_validate(obj)
                 except ValidationError as exc:
                     problem = describe_errors(exc)
+                else:
+                    missing = verbatim_problem(candidate.evidence, content)
+                    if missing is None:
+                        return candidate
+                    # Only the quotation is wrong, so the record stays usable:
+                    # R9 caps its confidence instead of discarding the label.
+                    fallback = candidate
+                    problem = (
+                        f"the evidence is not in the review: {missing!r} - "
+                        "copy an exact span, do not reword it"
+                    )
 
         if attempt < retries:
             stats.retries += 1
+            stats.retry_reasons.append(problem)
             messages = messages + [
                 {"role": "assistant", "content": raw},
                 {
@@ -208,6 +232,10 @@ def extract_one(
                     ),
                 },
             ]
+
+    if fallback is not None:
+        stats.penalties.append(f"{problem} | confidence capped at 0.4")
+        return fallback.model_copy(update={"confidence": min(fallback.confidence, 0.4)})
 
     stats.failures.append(problem)
     raise ExtractionError(f"{problem} (after {retries + 1} attempt(s))")

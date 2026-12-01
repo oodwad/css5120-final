@@ -10,6 +10,7 @@ fail at the door, with a message the retry can act on, rather than travel into
 
 from __future__ import annotations
 
+import re
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
@@ -26,12 +27,37 @@ Category = Literal[
     "none",
 ]
 
-MAX_EVIDENCE_WORDS = 25
+# The quote is stored as the model wrote it. R9's 25-word figure is a target for
+# the model's choice (one sentence, not a paragraph), not a rule this module
+# enforces by cutting: length is a display problem, handled where the quote is
+# shown. Only the ellipsis matters here, because R9 lets `...` join fragments.
+_ELLIPSIS = re.compile(r"\.{3,}|\u2026")
 
 # The row written when output cannot be parsed even after a retry. Deliberately
 # NOT a valid `Extraction`, so it cannot be counted as a label by accident - it
 # can only enter the file as an explicit failure.
 PARSE_ERROR = "parse_error"
+
+
+def _flat(text: str) -> str:
+    """Lower-case and collapse whitespace: only what survives a copy stays."""
+    return " ".join(text.lower().split())
+
+
+def verbatim_problem(evidence: str, content: str) -> str | None:
+    """The first piece of a quote that is not in the review, or None if all are.
+
+    R9 allows `...` to join fragments and allows truncation, so the quote is cut
+    on ellipses and every piece has to appear in the review (case and spacing
+    aside). This is what catches a "quote" the model tidied up: rewriting `thr`
+    as `the` stops the fragment from being found.
+    """
+    review = _flat(content)
+    for piece in _ELLIPSIS.split(evidence):
+        needle = _flat(piece).strip(" .,;:!?\"'“”‘’()[]")
+        if needle and needle not in review:
+            return piece.strip()
+    return None
 
 
 class Extraction(BaseModel):
@@ -45,7 +71,7 @@ class Extraction(BaseModel):
         ge=0.0, le=1.0, description="the model's own self-report, not a gold field"
     )
     evidence: str = Field(
-        min_length=1, description="verbatim quote from the review, <= 25 words"
+        min_length=1, description="verbatim quote from the review, one sentence"
     )
     is_new: None = Field(
         default=None,
@@ -71,12 +97,6 @@ class Extraction(BaseModel):
         text = value.strip()
         if not text:
             raise ValueError("evidence is blank; it must be a verbatim quote")
-        words = text.split()
-        if len(words) > MAX_EVIDENCE_WORDS:
-            raise ValueError(
-                f"evidence is {len(words)} words; the contract caps it at "
-                f"{MAX_EVIDENCE_WORDS} - shorten the quote, do not paraphrase"
-            )
         return text
 
 
