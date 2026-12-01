@@ -1,6 +1,6 @@
-# Codebook v0.3 — Issue taxonomy for Spotify app reviews
+# Codebook v0.4 — Issue taxonomy for Spotify app reviews
 
-> Version **v0.3** · Created 2026-11-29 · Change history: `codebook_changelog.md`
+> Version **v0.4** · Created 2026-11-29 · Change history: `codebook_changelog.md`
 
 ## 0. Who reads this
 
@@ -17,7 +17,7 @@
 | `category` (required) | `stability` / `usability` / `function_content` / `monetisation` / `service_governance` / `none` | what the review is about — §2 |
 | `severity` | integer 1–5 | what the issue costs the user — §4 |
 | `confidence` | 0.0–1.0 | the model's own self-report |
-| `evidence` | verbatim quote, ≤ 25 words | proves the label is not invented |
+| `evidence` | verbatim quote, one sentence (~25 words) | proves the label is not invented |
 
 `none` is the "**no actionable issue**" bucket, not a sixth issue type. When nothing actionable is present it is the correct answer, not a failure to decide (§2.6).
 
@@ -108,7 +108,7 @@ Each entry has a definition, its typical manifestations (never recorded as a fie
 | **R6** | boundary | `monetisation` covers the price and the ad load itself. A complaint about how the app communicates (pushes, notifications) is `usability`; a complaint about access — signing in, a payment method that will not bind, support — is `service_governance`. |
 | **R7** | boundary | The test is **"is the result wrong, or is the entry missing?"** A search that returns a playlist instead of the track, or a filter that returns the wrong items → `function_content`. A feature you cannot locate or that needs extra taps → `usability`. A capability that never existed → `function_content`. |
 | **R8** | boundary | A crash, slowness, wrong playback and a dead or vanished control are **one** label (`stability`); they differ only in `severity` (§4). Do not move a symptom into `usability` because it surfaced as a button. |
-| **R9** | evidence | `evidence` is copied verbatim from the review: truncation is allowed, `...` may join fragments, paraphrase and stitching are not. A label with no verbatim quote is capped at `confidence` 0.4. When a review genuinely fits two categories, apply R2. `confidence` is the model's self-report; the human coder does not score it. |
+| **R9** | evidence | `evidence` is the span that best shows why the label applies, copied verbatim from the review: the sentence that states the problem, not the greeting or the closing line. Aim for one sentence, around 25 words - short enough to check at a glance. Truncation is allowed, `...` may join fragments, paraphrase and stitching are not. A label with no verbatim quote is capped at `confidence` 0.4. When a review genuinely fits two categories, apply R2. `confidence` is the model's self-report; the human coder does not score it. |
 
 ## 4. `severity` — a five-step ladder (1–5)
 
@@ -153,6 +153,6 @@ Score from evidence in the text: `10_475` asks for three options and never says 
 1. **One primary label per review** under-counts total volume: "it crashes and the ads are awful" is recorded as a crash only. Report it as a limitation.
 2. **`shuffle` sits on a category boundary.** It is filed under `function_content`; a complaint about playback order itself is `stability`. Judge by what the user is complaining about.
 3. **`none` is not a failure to decide.** When nothing actionable can be found, `none` is the answer; record in `notes` what made it borderline.
-4. **Evidence may be paraphrased by the model.** The extraction step verifies the quote against the review text instead of trusting the prompt; a label with no verbatim quote is capped at `confidence` 0.4 (R9).
+4. **A quote is checked, not trusted.** Every fragment (`...` allowed) must appear in the review; otherwise one retry, and a record that still fails keeps its label with `confidence` capped at 0.4 (R9). The check proves the words exist, not that the best span was chosen. Length is not enforced: a long quote is stored as written, and the interface truncates what it shows.
 5. **A lock-screen control sits on two rules.** R6 sends notification behaviour to `usability`, R8 sends any control that stops responding to `stability`. Working assumption: a control first, so `stability`.
 6. **`confidence` is uncalibrated.** Before it is displayed, bucket the 50 gold items by reported confidence and compare accuracy across buckets. If accuracy does not rise with confidence, the field leaves the schema.
