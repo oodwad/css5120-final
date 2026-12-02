@@ -8,18 +8,18 @@ Turn 1,000 Spotify app-store reviews into a ranked "what to fix in the next rele
 
 ## Where the project stands
 
-**Day 3 (2026-12-01) done: the batch.** All 1,000 reviews are labelled in `out/rows.csv` — 0 parse failures, 13m26s, $0.19, codebook v0.4. There is **no `app.py` yet** (Day 4).
-Testable today: `python -m src.extract --review-id 10_41` (one review, costs a fraction of a cent).
+**Day 4 (2026-12-02) done: the gold set.** All 50 gold reviews are hand-labelled, 10 per star; `data/gold_50.csv` is complete and stays frozen. The app moved to 12/6: the analysis comes first, because the Eval tab has nothing to show until RQ1 and RQ2 exist.
+Testable today: `python -m src.extract --review-id 10_41` (one review, a fraction of a cent).
 
 | Milestone | Date | Status |
 |---|---|---|
 | Foundations: data + codebook + environment | 11/29 | ✅ |
 | Single-review extraction | 11/30 | ✅ |
 | Batch + validation/retry (`out/rows.csv`) | 12/1 | ✅ 1,000 rows, 0 failures |
-| Web app v1 | 12/2 | ⬜ |
-| Label 50 gold reviews | 12/3–12/4 | 🟡 10/50 |
-| Evaluation (RQ1/RQ2) | 12/5 | ⬜ |
-| Priority + version windows (new/recurring) | 12/6 | ⬜ |
+| Label 50 gold reviews | 11/30–12/2 | ✅ 50/50, 10 per star |
+| Evaluation (RQ1/RQ2) | 12/3–12/4 | ⬜ |
+| Priority + version windows (new/recurring) | 12/5 | ⬜ |
+| Web app v1 | 12/6 | ⬜ |
 | MCP server | 12/7 | ⬜ |
 | Skill + ablation | 12/8 | ⬜ |
 | Slides + script | 12/9 | ⬜ |
