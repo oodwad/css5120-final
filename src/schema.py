@@ -15,13 +15,12 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-# codebook.md §1: five issue types plus `none`. `none` is the "no actionable
-# issue" bucket, not a sixth issue type, so it never enters the five-category
+# codebook.md §1: four issue types plus `none`. `none` is the "no actionable
+# issue" bucket, not a fifth issue type, so it never enters the four-category
 # metrics - the evaluation code decides that, not this module.
 Category = Literal[
     "stability",
-    "usability",
-    "function_content",
+    "product_experience",
     "monetisation",
     "service_governance",
     "none",
@@ -65,7 +64,7 @@ class Extraction(BaseModel):
 
     model_config = ConfigDict(extra="forbid", frozen=True)
 
-    category: Category = Field(description="codebook §1: one of six values")
+    category: Category = Field(description="codebook §1: one of five values")
     severity: int = Field(ge=1, le=5, description="codebook §4 five-step ladder")
     confidence: float = Field(
         ge=0.0, le=1.0, description="the model's own self-report, not a gold field"
@@ -75,7 +74,7 @@ class Extraction(BaseModel):
     )
     is_new: None = Field(
         default=None,
-        description="always null at extraction time; computed on Day 8 from version windows",
+        description="always null at extraction time; computed from version windows, never by the model",
     )
 
     @field_validator("category", mode="before")
@@ -84,7 +83,7 @@ class Extraction(BaseModel):
         """Accept `Stability` or `function content`, never a synonym.
 
         Capitalisation and spacing are presentation; the value still has to be
-        one of the six. An invented label such as `battery` fails in Literal, so
+        one of the five. An invented label such as `battery` fails in Literal, so
         a wrong label cannot enter the corpus by being spelled differently.
         """
         if not isinstance(value, str):

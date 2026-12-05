@@ -42,8 +42,7 @@ OUT = ROOT / "eval" / "ablation.csv"
 
 ISSUES = [
     "stability",
-    "usability",
-    "function_content",
+    "product_experience",
     "monetisation",
     "service_governance",
 ]

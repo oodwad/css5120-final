@@ -29,12 +29,12 @@ GOLD_PER_STAR = 10          # 5 star levels x 10 = 50 gold items
 SEED_GOLD = 42              # never change: keeps the gold set frozen
 SEED_DEMO = 7
 
-# empty label columns, filled by hand on Day 5-6 (see codebook.md)
+# empty label columns, filled by hand before the model runs (see codebook.md)
 GOLD_COLUMNS = [
     "review_id", "content", "score", "RC_ver",
-    "category",    # REQUIRED: stability | usability | function_content | monetisation | service_governance | none
+    "category",    # REQUIRED: stability | product_experience | monetisation | service_governance | none
     "severity",    # REQUIRED 1-5 on the codebook ladder: it is half of RQ2 (share x mean severity)
-    "notes",       # "why I hesitated", collected into notes_err.md
+    "notes",       # "why I hesitated", kept in the gold CSV itself
 ]
 
 

@@ -60,10 +60,10 @@ version will explain the label with it.
 - **`temperature=0` is not reproducible bit for bit.** Pin the output file, and
   regenerate it only for a deliberate contract change, not to "clean it up".
 - **Two rules can contradict each other and the model will pick one silently.**
-  Here §2.3 said a *removed* capability is `function_content` while R8 said a
-  *vanishing* control is `stability`; the model chose `stability` 11 times out of
-  11 disagreements in that direction. The eval found the contradiction, not a
-  reading of the codebook.
+  A boundary stated two ways in the codebook — "a capability that was removed"
+  versus "a control that vanished" — is resolved the same way every time, and no
+  amount of model tuning fixes it. The evaluation is what catches the
+  contradiction, not a careful reading of the codebook.
 - **A per-cell `n` under 10 is not a percentage.** Print `unreadable` and leave
   the rank empty instead of ranking noise.
 - **A 271-review build cannot be split** to make windows even. Declare the
@@ -85,8 +85,8 @@ Three sentences, none optional:
 
 - **What the accuracy is, and where it is unreadable.** A category with `n=1` in
   the gold set gets a row labelled "unreadable", not a number.
-- **What the ranking agreement is, and that `n=5` categories is a coarse
-  statistic.** Report top-1 and top-3 overlap beside Spearman; with five items a
+- **What the ranking agreement is, and that four categories is a coarse
+  statistic.** Report top-1 and top-3 overlap beside Spearman; with four items a
   single swap moves the coefficient a lot.
 - **What the label cannot see.** One label per review under-counts multi-issue
   reviews; the star rating is not the label; the model never saw the version.

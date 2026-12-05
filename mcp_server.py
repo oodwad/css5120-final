@@ -41,8 +41,7 @@ SERVER_INFO = {"name": "spotify-fixlist", "version": "1.0.0"}
 
 ISSUES = [
     "stability",
-    "usability",
-    "function_content",
+    "product_experience",
     "monetisation",
     "service_governance",
 ]
