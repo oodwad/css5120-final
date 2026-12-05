@@ -1,6 +1,6 @@
-# Codebook v0.4 — Issue taxonomy for Spotify app reviews
+# Codebook v0.5 — Issue taxonomy for Spotify app reviews
 
-> Version **v0.4** · Created 2026-11-29 · Change history: `codebook_changelog.md`
+> Version **v0.5** · Created 2026-11-29 · Change history: `codebook_changelog.md`
 
 ## 0. Who reads this
 
@@ -27,16 +27,16 @@ Each entry has a definition, its typical manifestations (never recorded as a fie
 
 ### 1. `stability` — the app does not do its own job
 
-**Definition:** the app's own operation fails — it terminates, hangs, runs slowly, plays audio wrongly, or a control or function stops responding or disappears. The failure is in how the app runs, not in what it offers, how it is laid out, or what it costs.
+**Definition:** the app's own operation fails — it terminates, hangs, runs slowly, plays audio wrongly, or a control that is still on screen does not respond. The failure is in how the app runs, not in what it offers, how it is laid out, or what it costs.
 
 **Typical manifestations** (one category; they differ in `severity`, not in label):
 - *crash* — the app disappears or hangs: `Crashes, none stop.`
 - *performance* — works, but slowly: `sometimes it takes up to 30 seconds to even begin`
 - *playback / output* — skips, restarts, no audio, offline downloads that will not play, wrong progress, sound degrading while the track plays
-- *dead control* — a button or function stops responding or vanishes
+- *dead control* — a button or function is still on screen and does not respond; once it is gone the complaint is about what the app offers (§2.3), not about how it runs
 
 - Positive, crash (`10_41`, 1★): `Crashes, none stop.`
-- Positive, dead control (`10_722`, 4★): `The repeat option is replaced by the hide button and the rewind button is unavailable.`
+- Positive, dead control (`10_926`, 1★): `The entire screen becomes black and unresponsive`
 - Negative (`10_1`, 2★): `it is just a long line of playlists and podcasts with no organization` → the app runs; the layout is the problem → `usability`
 - Negative (`10_13`, 4★): `you can't create folders for your playlists` → the capability never existed → `function_content`
 
@@ -49,18 +49,19 @@ Each entry has a definition, its typical manifestations (never recorded as a fie
 - *notifications* — lock-screen or notification-bar playback controls that stop working, too many pushes, missing notifications
 
 - Positive (`10_1`, 2★): `it is just a long line of playlists and podcasts with no organization` / `significantly harder to navigate`
-- Negative (`10_722`, 4★): `the rewind button is unavailable` → the control is gone → `stability`
+- Negative (`10_722`, 4★): `the rewind button is unavailable` → the control is gone → `function_content`
 - Negative (`10_8`, 3★): `you have to listen to ads every few songs` → in-app advertising → `monetisation`
 
 ### 3. `function_content` — what the app offers or recommends
 
-**Definition:** a capability the user wants never existed or was removed, or the quality of what the app recommends, searches or shuffles is poor. A capability that exists but is locked behind the paid tier is not this category (R5).
+**Definition:** a capability the user wants never existed or was removed, or the quality of what the app recommends, searches or shuffles is poor. Removal is this category even when the review reports it as a button that vanished: nothing malfunctioned, something was taken away (R8). A capability that exists but is locked behind the paid tier is not this category (R5).
 
 **Typical manifestations:**
 - *missing_feature* — folders, sleep timer, lyrics, home-screen widget, an opt-out of the new design
 - *content_recommendation* — repetitive recommendations, shuffle plays the same few songs, unwanted tracks inserted into playlists, catalogue gaps, bad search matching
 
 - Positive (`10_13`, 4★): `On the app, you can't create folders for your playlists.`
+- Positive, removed by an update (`10_722`, 4★): `The repeat option is replaced by the hide button and the rewind button is unavailable.`
 - Positive (`10_52`, 4★): `the shuffle plays the same handful of songs every time`
 - Negative (`10_177`, 2★): `when I try to search up a song it just shows me a playlist` → the search runs and returns the wrong thing → still `function_content`, see R7
 - Negative (`10_429`, 2★): `make it compulsory to get premium just to turn off shuffle` → the capability exists, it is paywalled → `monetisation`
@@ -104,10 +105,10 @@ Each entry has a definition, its typical manifestations (never recorded as a fie
 | **R2** | procedure | When several issues appear, label the one that would make the user uninstall or drop a star; if tied, the one with the most text; if still tied, the one mentioned first. |
 | **R3** | procedure | **The star rating does not decide the label.** A 5★ review can contain a complaint (label the complaint); a 1★ review can be pure emotion (label `none`). |
 | **R4** | procedure | Label only actionable issues. Pure venting, pure description, pure recommendation → `none`. A complaint used rhetorically to praise the present — past friction, resolved or traded away — is not an issue. |
-| **R5** | boundary | **A basic control moved behind the paid tier** (shuffle-off, the queue, a skip limit) is `monetisation`, not `function_content`, even when the review phrases it as "bring the feature back". The capability exists; what changed is who may use it. |
+| **R5** | boundary | **A basic control moved behind the paid tier** (shuffle-off, the queue, a skip limit) is `monetisation`, not `function_content`, even when the review phrases it as "bring the feature back". The capability exists; what changed is who may use it. R5 outranks R8 and §2.3: if the review says or hints that the control is now a premium feature, the label is `monetisation` however the loss is worded. |
 | **R6** | boundary | `monetisation` covers the price and the ad load itself. A complaint about how the app communicates (pushes, notifications) is `usability`; a complaint about access — signing in, a payment method that will not bind, support — is `service_governance`. |
 | **R7** | boundary | The test is **"is the result wrong, or is the entry missing?"** A search that returns a playlist instead of the track, or a filter that returns the wrong items → `function_content`. A feature you cannot locate or that needs extra taps → `usability`. A capability that never existed → `function_content`. |
-| **R8** | boundary | A crash, slowness, wrong playback and a dead or vanished control are **one** label (`stability`); they differ only in `severity` (§4). Do not move a symptom into `usability` because it surfaced as a button. |
+| **R8** | boundary | A crash, slowness, wrong playback and a control that is still on screen but does not respond are **one** label (`stability`); they differ only in `severity` (§4). Do not move a symptom into `usability` because it surfaced as a button. **The opposite error is the one to watch**: a control or capability that is no longer there is `function_content` (§2.3), not `stability` — the app did not malfunction, it took something away. |
 | **R9** | evidence | `evidence` is the span that best shows why the label applies, copied verbatim from the review: the sentence that states the problem, not the greeting or the closing line. Aim for one sentence, around 25 words - short enough to check at a glance. Truncation is allowed, `...` may join fragments, paraphrase and stitching are not. A label with no verbatim quote is capped at `confidence` 0.4. When a review genuinely fits two categories, apply R2. `confidence` is the model's self-report; the human coder does not score it. |
 
 ## 4. `severity` — a five-step ladder (1–5)
@@ -156,3 +157,4 @@ Score from evidence in the text: `10_475` asks for three options and never says 
 4. **A quote is checked, not trusted.** Every fragment (`...` allowed) must appear in the review; otherwise one retry, and a record that still fails keeps its label with `confidence` capped at 0.4 (R9). The check proves the words exist, not that the best span was chosen. Length is not enforced: a long quote is stored as written, and the interface truncates what it shows.
 5. **A lock-screen control sits on two rules.** R6 sends notification behaviour to `usability`, R8 sends any control that stops responding to `stability`. Working assumption: a control first, so `stability`.
 6. **`confidence` is uncalibrated.** Before it is displayed, bucket the 50 gold items by reported confidence and compare accuracy across buckets. If accuracy does not rise with confidence, the field leaves the schema.
+7. **The category boundary is decided, not discovered.** After v0.5, 19 of the 50 gold reviews still carry a different category from the model's, and most of them are readable as either `usability` or `function_content`. RQ1 measures agreement with one coder under this codebook, not truth about the app; a second coder would move that number as much as a rule change did.

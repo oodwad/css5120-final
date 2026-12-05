@@ -158,6 +158,7 @@ def extract_one(
     model: str | None = None,
     retries: int = 1,
     stats: Stats | None = None,
+    system_prompt: str | None = None,
 ) -> Extraction:
     """Label one review, retrying once with the reason for the rejection.
 
@@ -165,6 +166,11 @@ def extract_one(
     quote that does not appear in the review. Re-asking without it would just
     resample the same failure. A quote problem that survives the retry keeps the
     record and caps its confidence (R9), because the category is still usable.
+
+    `system_prompt` replaces the codebook-derived prompt, and exists for the
+    ablation in `eval/ablation.py`, which swaps the instructions and keeps this
+    loop. The corpus run never passes it: the shipped labels come from the
+    codebook, read at call time.
     """
     if not str(content).strip():
         raise ValueError("empty review text")
@@ -174,7 +180,7 @@ def extract_one(
     stats = stats if stats is not None else Stats()
 
     messages = [
-        {"role": "system", "content": load_system_prompt()},
+        {"role": "system", "content": system_prompt or load_system_prompt()},
         {"role": "user", "content": build_user_message(content, score)},
     ]
     problem = ""
