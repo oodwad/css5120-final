@@ -9,6 +9,26 @@
 - A 50-review pilot of the v0.5 text decided the re-run (`eval/pilot.csv`): the corpus was regenerated rather than mixed with v0.4 rows, so `out/rows.csv` is one codebook throughout. The pilot is the record of that decision, not a second measurement.
 - Evaluation unit is the review, not the issue: a review with a crash and an ad complaint is one label (R1).
 
+### The gold labels are v0.4 and the model is v0.5. Does that matter?
+
+The nine sentences v0.5 changed all sit on one boundary: a capability that was *removed* against a control that is *broken*. So the mismatch can be bounded by asking how many gold reviews raise that boundary at all. **9 of 50 do**, and the model agrees with the hand label on 7 of them:
+
+| review | star | hand label | model label | agrees |
+|---|---|---|---|---|
+| `10_15` | 2★ | `stability` | `stability` | yes |
+| `10_174` | 4★ | `function_content` | `function_content` | yes |
+| `10_379` | 3★ | `usability` | `usability` | yes |
+| `10_385` | 1★ | `monetisation` | `monetisation` | yes |
+| `10_390` | 3★ | `function_content` | `function_content` | yes |
+| `10_398` | 5★ | `none` | `none` | yes |
+| `10_534` | 4★ | `monetisation` | `function_content` | **no** |
+| `10_598` | 4★ | `usability` | `function_content` | **no** |
+| `10_894` | 4★ | `function_content` | `function_content` | yes |
+
+On `10_390` and `10_174` the removal is what the review is about, and in both the hand label is the one v0.5 now states. `10_390` is the review that exposed the contradiction: the coder said `function_content` while v0.4's R8 said a vanished control is `stability`. In the rest of the table the removal phrase is incidental - a passing mention inside a review about navigation, pricing, or nothing at all - so those rows carry no information about which version was applied. The mismatch is therefore mostly nominal: where the boundary actually decided a label, v0.5 wrote down the rule the coder was already using.
+
+The disagreements are not stale labels, and re-labelling the gold set under v0.5 would not settle them. `10_534` was misread under both versions: the model said `stability` under v0.4 and `function_content` under v0.5, while the coder's `monetisation` is right on R5's precedence. `10_598` turns on finding something, not on losing it, which v0.5 does not touch. The gold set stays as it is: it is the only label set written before the model ran, and that property is worth more than agreement with a newer codebook.
+
 ## 1. RQ1 — precision, recall, F1 per category
 
 Accuracy over the five issue categories: **26/44 = 59.1%**. Over all 50 (counting `none` as a category): 32/50 = 64.0%.

@@ -55,6 +55,17 @@ ISSUES = [
 LABELS = ISSUES + ["none"]
 STARS = ["1", "2", "3", "4", "5"]
 
+# The nine sentences v0.5 changed all concern one boundary: is a capability gone,
+# or is a control that is still on screen broken? This pattern finds the gold
+# reviews that could possibly sit on that boundary, so the version mismatch
+# between the hand labels (v0.4) and the model (v0.5) can be bounded rather than
+# argued about.
+REMOVAL = re.compile(
+    r"bring (?:it |them )?back|removed?\b|no longer|unavailable|used to (?:be|have|work)|"
+    r"took away|\bgone\b|missing|can.?t find|isn.?t there|disappeared|stopped offering",
+    re.I,
+)
+
 
 # --------------------------------------------------------------------------
 # load
@@ -371,6 +382,62 @@ def main() -> int:
         "- Evaluation unit is the review, not the issue: a review with a crash and an ad "
         "complaint is one label (R1)."
     )
+    L.append("")
+    touched = [it for it in items if REMOVAL.search(it["content"])]
+    touched_ok = [it for it in touched if it["gold"] == it["model"]]
+    touched_bad = [it for it in touched if it["gold"] != it["model"]]
+    L.append("### The gold labels are v0.4 and the model is v0.5. Does that matter?")
+    L.append("")
+    L.append(
+        "The nine sentences v0.5 changed all sit on one boundary: a capability that was "
+        "*removed* against a control that is *broken*. So the mismatch can be bounded by asking "
+        "how many gold reviews raise that boundary at all. "
+        f"**{len(touched)} of 50 do**, and the model agrees with the hand label on "
+        f"{len(touched_ok)} of them:"
+    )
+    L.append("")
+    L.append(
+        table(
+            ["review", "star", "hand label", "model label", "agrees"],
+            [
+                [
+                    f"`{it['review_id']}`",
+                    f"{it['star']}★",
+                    f"`{it['gold']}`",
+                    f"`{it['model']}`",
+                    "yes" if it["gold"] == it["model"] else "**no**",
+                ]
+                for it in touched
+            ],
+        )
+    )
+    L.append("")
+    L.append(
+        "On `10_390` and `10_174` the removal is what the review is about, and in both the hand "
+        "label is the one v0.5 now states. `10_390` is the review that exposed the contradiction: "
+        "the coder said `function_content` while v0.4's R8 said a vanished control is `stability`. "
+        "In the rest of the table the removal phrase is incidental - a passing mention inside a "
+        "review about navigation, pricing, or nothing at all - so those rows carry no information "
+        "about which version was applied. The mismatch is therefore mostly nominal: where the "
+        "boundary actually decided a label, v0.5 wrote down the rule the coder was already using."
+    )
+    L.append("")
+    if touched_bad:
+        L.append(
+            "The disagreements are not stale labels, and re-labelling the gold set under v0.5 "
+            "would not settle them. "
+            + " ".join(
+                f"`{it['review_id']}` was misread under both versions: the model said `stability` "
+                f"under v0.4 and `{it['model']}` under v0.5, while the coder's `{it['gold']}` is "
+                "right on R5's precedence."
+                if it["gold"] == "monetisation"
+                else f"`{it['review_id']}` turns on finding something, not on losing it, which "
+                "v0.5 does not touch."
+                for it in touched_bad
+            )
+            + " The gold set stays as it is: it is the only label set written before the model "
+            "ran, and that property is worth more than agreement with a newer codebook."
+        )
     L.append("")
     L.append("## 1. RQ1 — precision, recall, F1 per category")
     L.append("")
