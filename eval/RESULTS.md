@@ -6,7 +6,7 @@
 
 - 50 gold reviews, 10 per star level, hand-labelled under codebook v0.4 and frozen on 2026-12-02. 44 of them carry an issue label; 6 are `none`. They were **not** re-labelled when v0.5 changed a rule: the hand set is the measuring stick, and moving it to fit the rule change would make the measurement meaningless.
 - Model labels come from `out/rows.csv`: 1,000 reviews, 0 `parse_error`, produced by codebook v0.5 on 2026-12-05. The 50 ids join cleanly and the review text matches on both sides.
-- A 50-review pilot of the v0.5 text decided the re-run (`eval/pilot.csv`): the corpus was regenerated rather than mixed with v0.4 rows, so `out/rows.csv` is one codebook throughout. The pilot is the record of that decision, not a second measurement.
+- A 50-review pilot of the v0.5 text decided the re-run, recorded in `prompts.md` (P-07): the corpus was regenerated rather than mixed with v0.4 rows, so `out/rows.csv` is one codebook throughout. The pilot is the record of that decision, not a second measurement.
 - Evaluation unit is the review, not the issue: a review with a crash and an ad complaint is one label (R1).
 
 ### The gold labels are v0.4 and the model is v0.5. Does that matter?

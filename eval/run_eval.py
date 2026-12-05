@@ -374,9 +374,9 @@ def main() -> int:
         "on both sides."
     )
     L.append(
-        "- A 50-review pilot of the v0.5 text decided the re-run (`eval/pilot.csv`): the corpus "
-        "was regenerated rather than mixed with v0.4 rows, so `out/rows.csv` is one codebook "
-        "throughout. The pilot is the record of that decision, not a second measurement."
+        "- A 50-review pilot of the v0.5 text decided the re-run, recorded in `prompts.md` (P-07): "
+        "the corpus was regenerated rather than mixed with v0.4 rows, so `out/rows.csv` is one "
+        "codebook throughout. The pilot is the record of that decision, not a second measurement."
     )
     L.append(
         "- Evaluation unit is the review, not the issue: a review with a crash and an ad "
