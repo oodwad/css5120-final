@@ -17,7 +17,7 @@ Seven groups of files, and nothing else:
 | **The evidence** | `eval/RESULTS.md`, `eval/ERRORS.md`, `eval/run_eval.py` | RQ1 and RQ2 — and the code that computes them from two CSVs, with no API calls |
 | **The rules** | `codebook.md`, `codebook_changelog.md` | what a label means; and why the rules changed, one row per change |
 | **The pipeline** | `src/schema.py`, `extract.py`, `run.py`, `version.py`, `fixlist.py` | corpus → validated labels → version windows → ranking |
-| **The extension** | `mcp_server.py`, `skill/SKILL.md` | the course's Coding Agent extension, written here rather than installed |
+| **The extension** | `mcp_server.py`, `.mcp.json`, `skill/SKILL.md` | the course's Coding Agent extension, written here rather than installed |
 | **The process record** | `prompts.md`, `agent_logs/` | the two files the course asks for: prompts that changed a deliverable, and one curated session per day |
 | **The data** | `UserFeedbackData.csv`, `data/build_datasets.py`→`spotify.csv`/`gold_50.csv`/`samples/demo_5.csv` | the 15,000-review source, and the subsets derived from it by a fixed seed |
 
@@ -69,11 +69,12 @@ final/
 │   └── ablation.py         # do the codebook's worked examples earn their place?
 ├── out/                    # ★ rows.csv (labels) · fix_list.csv, windows.csv (the product)
 ├── mcp_server.py           # ★ self-written read-only MCP server, 3 tools, no dependencies
+├── .mcp.json               # how a client connects to it (project scope)
 ├── skill/SKILL.md          # ★ the pipeline as a reusable procedure
 ├── logs/repair.log         # every retry and final failure — NOT the course agent logs
 ├── app.py                  # Streamlit entry point (12/6, not yet)
 ├── feedback.md             # feedback from the 12/10 presentation (12/17)
-└── demo/                   # slides + script (12/9)
+└── demo/                   # script.md (MCP demo) · mcp_client_check.py · slides (12/9)
 ```
 
 ## How to run (Windows)
