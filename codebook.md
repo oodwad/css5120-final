@@ -1,6 +1,6 @@
-# Codebook v0.6 — Issue taxonomy for Spotify app reviews
+# Codebook v0.7 — Issue taxonomy for Spotify app reviews
 
-> Version **v0.6** · Created 2026-11-29 · Change history: `codebook_changelog.md`
+> Version **v0.7** · Created 2026-11-29 · Change history: `codebook_changelog.md`
 
 ## 0. Who reads this
 
@@ -25,15 +25,14 @@
 
 Each entry has a definition, its typical manifestations (never recorded as a field) and examples.
 
-### 1. `stability` — the app does not do its own job
+### 1. `stability` — the app stops working
 
-**Definition:** the app's own operation fails — it terminates, hangs, runs slowly, plays audio wrongly, or a control that is still on screen does not respond. The failure is in how the app runs, not in what it offers, how it is laid out, or what it costs.
+**Definition:** the app itself stops working — it terminates, hangs, or cannot play at all (no audio, nothing responds). The failure is that the app is not running or not producing sound. A defect in how a feature behaves while the app still runs and still plays — a stutter, a wrong value on screen, a device it misdetects, a volume that misbehaves, one control that has stopped responding — is `product_experience` (§2.2), not `stability`.
 
 **Typical manifestations** (one category; they differ in `severity`, not in label):
 - *crash* — the app disappears or hangs: `Crashes, none stop.`
-- *performance* — works, but slowly: `sometimes it takes up to 30 seconds to even begin`
-- *playback / output* — skips, restarts, no audio, offline downloads that will not play, wrong progress, sound degrading while the track plays
-- *dead control* — a button or function is still on screen and does not respond; once it is gone the complaint is about what the app offers (§2.2), not about how it runs
+- *no playback* — no audio at all; offline downloads that will not play
+- *frozen app* — the screen is black or the whole app is unresponsive
 
 - Positive, crash (`10_41`, 1★): `Crashes, none stop.`
 - Positive, dead control (`10_926`, 1★): `The entire screen becomes black and unresponsive`
@@ -42,7 +41,7 @@ Each entry has a definition, its typical manifestations (never recorded as a fie
 
 ### 2. `product_experience` — the app works, but its surface or its offer gets in the way
 
-**Definition:** the app runs — it launches, plays and does not crash — but the user cannot find things, needs extra steps, a capability is missing or was taken away, or what the app recommends, searches or shuffles is poor. Removal belongs here even when the review reports it as a button that vanished: nothing malfunctioned, something was taken away (R7).
+**Definition:** the app runs — it launches, plays and does not crash — but the user cannot find things, needs extra steps, a capability is missing or was taken away, a feature misbehaves while the app still runs (a wrong value, a misdetected device, a misbehaving volume, one control that does not respond), or what the app recommends, searches or shuffles is poor. Removal belongs here even when the review reports it as a button that vanished: nothing malfunctioned, something was taken away (R7).
 
 **Typical manifestations:**
 - *navigation* — cannot find things, too many levels, not intuitive after a redesign, extra taps, demands to roll back the previous layout
@@ -99,7 +98,7 @@ Each entry has a definition, its typical manifestations (never recorded as a fie
 | **R4** | procedure | Label only actionable issues. Pure venting, pure description, pure recommendation → `none`. A complaint used rhetorically to praise the present — past friction, resolved or traded away — is not an issue. |
 | **R5** | boundary | **A basic control moved behind the paid tier** (shuffle-off, the queue, a skip limit) is `monetisation`, not `product_experience`, even when the review phrases it as "bring the feature back". The capability exists; what changed is who may use it. R5 outranks R7 and §2.2: if the review says or hints that the control is now a premium feature, the label is `monetisation` however the loss is worded. |
 | **R6** | boundary | `monetisation` covers the price and the ad load itself. A complaint about how the app communicates (pushes, notifications) is `product_experience`; a complaint about access — signing in, a payment method that will not bind, support — is `service_governance`. |
-| **R7** | boundary | A crash, slowness, wrong playback and a control that is still on screen but does not respond are **one** label (`stability`); they differ only in `severity` (§4). Do not move a symptom into `product_experience` because it surfaced as a button. **The opposite error is the one to watch**: a control or capability that is no longer there is `product_experience` (§2.2), not `stability` — the app did not malfunction, it took something away. |
+| **R7** | boundary | The app **failing to run or to play at all** is `stability`. A feature that **behaves wrongly while the app still runs** — a stutter, a wrong value, a misdetected device, a misbehaving volume, one control that does not respond — is `product_experience` (§2.2). The line is whether the app works, not whether a sentence mentions a malfunction: a quoted bug sentence does not by itself make the label `stability`. A capability that is gone is `product_experience` as before. |
 | **R8** | evidence | `evidence` is the span that best shows why the label applies, copied verbatim from the review: the sentence that states the problem, not the greeting or the closing line. Aim for one sentence, around 25 words - short enough to check at a glance. Truncation is allowed, `...` may join fragments, paraphrase and stitching are not. A label with no verbatim quote is capped at `confidence` 0.4. When a review genuinely fits two categories, apply R2. `confidence` is the model's self-report; the human coder does not score it. |
 
 ## 4. `severity` — a five-step ladder (1–5)
@@ -146,5 +145,5 @@ Score from evidence in the text: `10_475` asks for three options and never says 
 2. **`shuffle` sits on a category boundary.** It is filed under `product_experience`; a complaint about playback order itself is `stability`. Judge by what the user is complaining about.
 3. **`none` is not a failure to decide.** When nothing actionable can be found, `none` is the answer; record in `notes` what made it borderline.
 4. **A quote is checked, not trusted.** Every fragment (`...` allowed) must appear in the review; otherwise one retry, and a record that still fails keeps its label with `confidence` capped at 0.4 (R8). The check proves the words exist, not that the best span was chosen. Length is not enforced: a long quote is stored as written, and the interface truncates what it shows.
-5. **A lock-screen control sits on two rules.** R6 sends notification behaviour to `product_experience`, R7 sends any control that stops responding to `stability`. Working assumption: a control first, so `stability`.
+5. **A lock-screen control sits on two rules.** R6 sends notification behaviour to `product_experience`; under R7 a single control that stops responding is a feature defect, so `product_experience`.
 6. **`confidence` is uncalibrated.** Before it is displayed, bucket the 50 gold items by reported confidence and compare accuracy across buckets. If accuracy does not rise with confidence, the field leaves the schema.

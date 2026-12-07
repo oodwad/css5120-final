@@ -96,15 +96,18 @@ def load_system_prompt(codebook_path: pathlib.Path = CODEBOOK) -> str:
     return f"{TASK_LINE}\n\n" + "\n".join(lines[start:end]).strip()
 
 
-def build_user_message(content: str, score: int) -> str:
+def build_user_message(content: str, score: int | None = None) -> str:
     """The review, plus the one piece of context the human coder also has.
 
     The star rating is shown because the annotator sees it too - hiding it would
     hand the model an advantage the human never had, and R3 already says the
-    rating does not decide the label. Version and thumbs-up count are withheld:
-    `is_new` is computed later from version windows, so the model must not be
-    able to reason about it here.
+    rating does not decide the label. A `None` score (a corpus with no ratings)
+    simply omits that line. Version and thumbs-up count are withheld: `is_new` is
+    computed later from version windows, so the model must not be able to reason
+    about it here.
     """
+    if score is None:
+        return f"Review:\n{content.strip()}"
     return f"Star rating given by the reviewer: {score} / 5.\nReview:\n{content.strip()}"
 
 
@@ -152,7 +155,7 @@ def build_client() -> OpenAI:
 
 def extract_one(
     content: str,
-    score: int,
+    score: int | None = None,
     *,
     client: OpenAI | None = None,
     model: str | None = None,

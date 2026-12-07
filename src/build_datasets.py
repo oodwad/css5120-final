@@ -4,7 +4,6 @@
 Input : the raw Zenodo export (15,000 reviews, 15 apps)
 Output: data/spotify.csv          -> the 1,000 Spotify reviews (scope of the project)
         data/gold_50.csv          -> 50 reviews, 10 per star level, labels left blank
-        data/samples/demo_5.csv   -> 5 reviews for the live demo on the Analyze tab
 
 Why it looks like this:
 - Scope is ONE app (Spotify). Locked decision, see PROJECT_CONTEXT.md section 10.
@@ -27,7 +26,6 @@ APP = "Spotify"
 N_PER_APP = 1000
 GOLD_PER_STAR = 10          # 5 star levels x 10 = 50 gold items
 SEED_GOLD = 42              # never change: keeps the gold set frozen
-SEED_DEMO = 7
 
 # empty label columns, filled by hand before the model runs (see codebook.md)
 GOLD_COLUMNS = [
@@ -98,24 +96,10 @@ def main() -> int:
     gold = gold[GOLD_COLUMNS]
     gold.to_csv(gold_path, index=False, encoding="utf-8-sig")
 
-    # -------------------------------------------------- 3. demo sample (live demo)
-    # one review per star level, drawn from the NON-gold pool so that the demo
-    # never leaks a review that has a hand label attached.
-    rest = sp[~sp["review_id"].isin(gold["review_id"])]
-    demo_parts = [g.sample(n=1, random_state=SEED_DEMO)
-                  for _, g in rest.groupby("score", sort=True)]
-    demo = pd.concat(demo_parts).sort_values("score").reset_index(drop=True)
-    (data_dir / "samples").mkdir(exist_ok=True)
-    demo[["review_id", "content", "score", "RC_ver"]].to_csv(
-        data_dir / "samples" / "demo_5.csv", index=False, encoding="utf-8-sig")
-
-    # -------------------------------------------------- 4. report back
+    # -------------------------------------------------- 3. report back
     print(f"gold_50.csv  : {len(gold)} rows, stars {gold['score'].value_counts().sort_index().to_dict()}")
-    print(f"demo_5.csv   : {len(demo)} rows, stars {sorted(demo['score'].tolist())}")
-    print(f"gold/demo overlap: {len(set(gold['review_id']) & set(demo['review_id']))} (must be 0)")
 
-    assert len(gold) == 50 and len(demo) == 5
-    assert not set(gold["review_id"]) & set(demo["review_id"])
+    assert len(gold) == 50
     print("OK")
     return 0
 

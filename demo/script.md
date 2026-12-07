@@ -28,7 +28,7 @@ Three things happen, in order — point at each:
 
 1. the client starts `mcp_server.py` and they shake hands (`initialize`);
 2. `tools/list` comes back with `top_issues`, `issue_share`, `by_version`;
-3. `top_issues` returns the ranked table — `product_experience` 46.3% first —
+3. `top_issues` returns the ranked table — `product_experience` 58.6% first —
    and the AI answers in plain English **from data it did not have before**.
 
 ## Fallback (no Claude Code, no network, nothing to install)

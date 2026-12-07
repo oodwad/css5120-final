@@ -18,3 +18,14 @@
 2026-12-05T14:16:09 | 10_759 | retry | the evidence is not in the review: "I hate the new home screen where it plays videos. If the homescreen doesn't change, I'll be moving to somewhere else" - copy an exact span, do not reword it
 2026-12-05T14:16:11 | 10_76 | retry | the evidence is not in the review: "So difficult to search for and just VIEW tracks! App's also not intuitive" - copy an exact span, do not reword it
 # 2026-12-05T14:19:02 run end: 1000 labelled, 0 parse_error, 0 call_error, 1008 calls, $0.1461, 10m42s
+# 2026-12-06T23:40:43 run start: 1000 to do, 0 done, limit=none, codebook v0.6
+2026-12-07T09:11:57 | 10_324 | retry | the evidence is not in the review: "putting podcasts at the front page, instead of my top most played playlist, is honestly frustrating. I can't even pin the ones I want to put up." - copy an exact span, do not reword it
+2026-12-07T09:13:24 | 10_50 | retry | the evidence is not in the review: "I can't watch videos while I'm connected to Bluetooth in my car. Every other app connects to Bluetooth and plays video just fine except for this." - copy an exact span, do not reword it
+2026-12-07T09:15:31 | 10_76 | retry | the evidence is not in the review: "So difficult to search for and just VIEW tracks! App's also not intuitive" - copy an exact span, do not reword it
+2026-12-07T09:15:37 | 10_77 | retry | the evidence is not in the review: 'it thinks my earbuds (Status Between 3ANC) are a car!? No matter what car options you choose, it will go into car mode (not car view) and not show video.' - copy an exact span, do not reword it
+2026-12-07T09:15:48 | 10_791 | retry | the evidence is not in the review: 'Cannot turn off shuffle. These limits on the free version, as compared to the free version for Comouter is EXTREMELY limiting and annoying for us users.' - copy an exact span, do not reword it
+# 2026-12-07T09:17:28 run end: 1000 labelled, 0 parse_error, 0 call_error, 1005 calls, $0.1517, 576m44s
+# 2026-12-07T09:25:46 run start: 1000 to do, 0 done, limit=none, codebook v0.6
+2026-12-07T09:31:44 | 10_759 | retry | the evidence is not in the review: "I hate the new home screen where it plays videos. If the homescreen doesn't change, I'll be moving to somewhere else" - copy an exact span, do not reword it
+2026-12-07T09:32:03 | 10_791 | retry | the evidence is not in the review: 'Cannot turn off shuffle. These limits on the free version, as compared to the free version for Comouter is EXTREMELY limiting' - copy an exact span, do not reword it
+# 2026-12-07T09:33:55 run end: 1000 labelled, 0 parse_error, 0 call_error, 1002 calls, $0.1438, 8m08s

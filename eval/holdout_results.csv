@@ -1,0 +1,16 @@
+review_id,gold,gold_sev,model,model_sev
+10_507,product_experience,4,stability,4
+10_42,product_experience,4,product_experience,4
+10_916,product_experience,4,product_experience,3
+10_68,monetisation,3,monetisation,3
+10_807,product_experience,3,product_experience,3
+10_160,monetisation,2,monetisation,2
+10_621,product_experience,2,product_experience,2
+10_870,product_experience,2,product_experience,3
+10_683,product_experience,2,stability,4
+10_187,product_experience,3,product_experience,2
+10_749,product_experience,4,product_experience,3
+10_27,product_experience,2,product_experience,3
+10_391,product_experience,1,product_experience,2
+10_989,monetisation,1,monetisation,2
+10_78,none,1,none,1

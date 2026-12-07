@@ -784,7 +784,81 @@ def main() -> int:
     else:
         L.append("_Run `python eval\\ablation.py` to fill this section._")
         L.append("")
-    L.append(f"## {9 if has_ablation else 8}. Reproduce")
+    # ---- held-out check --------------------------------------------------
+    holdout = ROOT / "eval" / "holdout_results.csv"
+    sec = 9 if has_ablation else 8
+    L.append(
+        f"## {sec}. Held-out check — does the codebook generalise past the gold it was tuned on?"
+    )
+    L.append("")
+    L.append(
+        "The gold set was used twice: to measure the codebook, and — for v0.7 — to decide which "
+        "boundary to rewrite. That makes section 1 an in-sample estimate. This section repeats the "
+        "measurement on 15 reviews that never informed a decision: not in `data/gold_50.csv`, not "
+        "among the codebook's worked examples, hand-labelled after the codebook was frozen."
+    )
+    L.append("")
+    if holdout.exists():
+        hv = _read(holdout)
+        hi = [r for r in hv if r["gold"] in ISSUES]
+        hok = sum(1 for r in hi if r["gold"] == r["model"])
+        hall = sum(1 for r in hv if r["gold"] == r["model"])
+        L.append(
+            table(
+                ["set", "reviews", "category correct", "accuracy", "used in design?"],
+                [
+                    [
+                        "gold (section 1)",
+                        str(n_issue),
+                        f"{n_ok}/{n_issue}",
+                        pct(n_ok / n_issue),
+                        "yes",
+                    ],
+                    [
+                        "held-out (this section)",
+                        str(len(hi)),
+                        f"{hok}/{len(hi)}",
+                        pct(hok / len(hi)),
+                        "no",
+                    ],
+                ],
+            )
+        )
+        L.append("")
+        L.append(
+            f"Counting `none` as a category the held-out set scores {hall}/{len(hv)} = "
+            f"{pct(hall / len(hv))}."
+        )
+        L.append("")
+        misses = [r for r in hi if r["gold"] != r["model"]]
+        if misses:
+            L.append(
+                table(
+                    ["review", "hand label", "model label"],
+                    [[r["review_id"], f"`{r['gold']}`", f"`{r['model']}`"] for r in misses],
+                )
+            )
+            L.append("")
+        gap = abs((n_ok / n_issue) - (hok / len(hi))) * 100
+        if gap < 5:
+            L.append(
+                f"The two numbers are within {gap:.1f} points of each other, so the rule change "
+                "generalises: the gain in section 1 is not an artefact of rewriting the rule on the "
+                "reviews it was then measured on. Two limits stay: 15 reviews is coarse (one review "
+                "is 7 points) and this checks the label layer only — the ranking correlation in "
+                "section 5 remains a gold-only estimate."
+            )
+        else:
+            L.append(
+                f"The gap is {gap:.1f} points. That is the honest size of the in-sample inflation: "
+                "quote the held-out number for the label layer, and treat section 1 as the "
+                "development measurement."
+            )
+        L.append("")
+    else:
+        L.append("_Run `python eval\\run_holdout.py` to fill this section._")
+        L.append("")
+    L.append(f"## {sec + 1}. Reproduce")
     L.append("")
     L.append("```bat")
     L.append("python eval\\run_eval.py")
@@ -802,6 +876,7 @@ def main() -> int:
     L.append("python -m src.run              # label the corpus (~11 min, $0.15) - only after a codebook change")
     L.append("python eval\\run_eval.py         # this file and eval\\ERRORS.md")
     L.append("python eval\\ablation.py        # eval\\ablation.csv, section 8 above (100 calls)")
+    L.append("python eval\\run_holdout.py      # eval\\holdout_results.csv, the held-out check (15 calls)")
     L.append("python -m src.fixlist          # out\\fix_list.csv and out\\windows.csv")
     L.append("python mcp_server.py --selftest # the three tools answer")
     L.append("```")
