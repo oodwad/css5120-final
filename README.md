@@ -18,6 +18,7 @@ The result, measured on 50 hand-labelled reviews: the labels agree on **38 of th
 | **The data** | `data/UserFeedbackData.csv`, `data/sample/`, `data/output/` | the raw source, the two subsets drawn from it, and the labels + fix list the app reads |
 | **The extensions** | `extensions/skill/SKILL.md`, `extensions/subagents/` | the course's Coding Agent extensions, written here rather than installed |
 | **The process record** | `prompts.md`, `agent_logs/` | prompts that changed a deliverable, and one curated session per working day |
+| **The feedback** | `feedback/README.md` | what the presentation feedback was, and what changed in response |
 
 ## Layout
 
@@ -66,6 +67,8 @@ final/
 │   ├── skill/SKILL.md          # ★ the pipeline as a reusable procedure
 │   └── subagents/              # ★ label-auditor.md + its recorded run
 ├── agent_logs/                 # one curated session per working day
+└── feedback/
+    └── README.md               # the presentation feedback, and what changed
 ```
 
 `agent_logs/` and `prompts.md` record the work as it happened, day by day; some paths inside them predate this layout.
