@@ -31,9 +31,9 @@ try:  # imported as `src.extract` from the repo root
 except ImportError:  # run as a plain script: `python src/extract.py`
     from schema import Extraction, verbatim_problem
 
-ROOT = pathlib.Path(__file__).resolve().parents[1]
-CODEBOOK = ROOT / "codebook.md"
-DATA = ROOT / "data" / "spotify.csv"
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+CODEBOOK = ROOT / "codebook" / "codebook.md"
+DATA = ROOT / "data" / "sample" / "spotify.csv"
 
 # §1-§5: the label space, the six categories, the nine rules, the severity ladder
 # and the output contract. §0 (who reads this) and §6 (limitations) stay out.

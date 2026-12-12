@@ -34,10 +34,10 @@ try:  # imported as `src.fixlist` from the repo root
 except ImportError:  # run as a plain script: `python src/fixlist.py`
     from version import LATEST, ROOT_ROW, annotate, check, describe
 
-ROOT = Path(__file__).resolve().parents[1]
-ROWS = ROOT / "out" / "rows.csv"
-FIX_LIST = ROOT / "out" / "fix_list.csv"
-WINDOWS_OUT = ROOT / "out" / "windows.csv"
+ROOT = Path(__file__).resolve().parents[2]
+ROWS = ROOT / "data" / "output" / "rows.csv"
+FIX_LIST = ROOT / "data" / "output" / "fix_list.csv"
+WINDOWS_OUT = ROOT / "data" / "output" / "windows.csv"
 
 ISSUES = [
     "stability",

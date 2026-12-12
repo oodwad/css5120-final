@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
 """Day 1: build the two datasets the whole project runs on.
 
-Input : the raw Zenodo export (15,000 reviews, 15 apps)
-Output: data/spotify.csv          -> the 1,000 Spotify reviews (scope of the project)
-        data/gold_50.csv          -> 50 reviews, 10 per star level, labels left blank
+Input : data/UserFeedbackData.csv (the raw Zenodo export, 15,000 reviews, 15 apps)
+Output: data/sample/spotify.csv    -> the 1,000 Spotify reviews (scope of the project)
+        data/sample/gold_50.csv    -> 50 reviews, 10 per star level, labels left blank
 
 Why it looks like this:
 - Scope is ONE app (Spotify). Locked decision, see PROJECT_CONTEXT.md section 10.
@@ -37,11 +37,10 @@ GOLD_COLUMNS = [
 
 
 def find_raw_csv(project_root: Path) -> Path | None:
-    """The raw export usually sits at the project root; fall back to the original
-    download location so this still works on a fresh checkout."""
+    """The raw export lives in data/; a copy beside the script also works."""
     candidates = [
+        project_root / "data" / "UserFeedbackData.csv",
         project_root / "UserFeedbackData.csv",
-        Path(r"C:\Users\bamboo\Desktop\Term3\5120\final\UserFeedbackData.csv"),
     ]
     for path in candidates:
         if path.exists():
@@ -50,13 +49,13 @@ def find_raw_csv(project_root: Path) -> Path | None:
 
 
 def main() -> int:
-    project_root = Path(__file__).resolve().parents[1]
-    data_dir = project_root / "data"
+    project_root = Path(__file__).resolve().parents[2]
+    data_dir = project_root / "data" / "sample"
     data_dir.mkdir(parents=True, exist_ok=True)
 
     raw_csv = find_raw_csv(project_root)
     if raw_csv is None:
-        print("[ERROR] raw data not found. Expected UserFeedbackData.csv at the project root.")
+        print("[ERROR] raw data not found. Expected data/UserFeedbackData.csv.")
         return 1
     print(f"raw source   : {raw_csv}")
 

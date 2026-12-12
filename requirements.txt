@@ -1,7 +1,8 @@
 # Day 1 (2026-11-29) baseline. Install with:
 #   .venv\Scripts\python.exe -m pip install -r requirements.txt
+# Streamlit 1.49+ for width="stretch" on dataframes and buttons; 1.36+ for st.navigation.
 pandas>=2.1
-streamlit>=1.32
+streamlit>=1.49
 openai>=1.30          # used with the DeepSeek base_url (OpenAI-compatible API)
 python-dotenv>=1.0
 pydantic>=2.5         # schema validation (Day 2)

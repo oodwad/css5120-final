@@ -29,11 +29,11 @@ import re
 from collections import Counter
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
-GOLD = ROOT / "data" / "gold_50.csv"
-ROWS = ROOT / "out" / "rows.csv"
-RESULTS = ROOT / "eval" / "RESULTS.md"
-ERRORS = ROOT / "eval" / "ERRORS.md"
+ROOT = Path(__file__).resolve().parents[2]
+GOLD = ROOT / "data" / "sample" / "gold_50.csv"
+ROWS = ROOT / "data" / "output" / "rows.csv"
+RESULTS = ROOT / "analysis" / "eval" / "RESULTS.md"
+ERRORS = ROOT / "analysis" / "eval" / "ERRORS.md"
 
 
 def codebook_version() -> str:
@@ -42,7 +42,7 @@ def codebook_version() -> str:
     Read here rather than imported from `src.run`, so that the evaluation runs on
     the two CSV files and nothing else.
     """
-    text = (ROOT / "codebook.md").read_text(encoding="utf-8")
+    text = (ROOT / "codebook" / "codebook.md").read_text(encoding="utf-8")
     match = re.search(r"\*\*(v[\d.]+)\*\*", text)
     return match.group(1) if match else "unversioned"
 
@@ -677,7 +677,7 @@ def main() -> int:
         "in section 1; what the ablation measures is the gap between the arms."
     )
     L.append("")
-    ablation_path = ROOT / "eval" / "ablation.csv"
+    ablation_path = ROOT / "analysis" / "eval" / "ablation.csv"
     has_ablation = ablation_path.exists()
     if has_ablation:
         with ablation_path.open(encoding="utf-8-sig", newline="") as handle:
@@ -785,7 +785,7 @@ def main() -> int:
         L.append("_Run `python eval\\ablation.py` to fill this section._")
         L.append("")
     # ---- held-out check --------------------------------------------------
-    holdout = ROOT / "eval" / "holdout_results.csv"
+    holdout = ROOT / "analysis" / "eval" / "holdout_results.csv"
     sec = 9 if has_ablation else 8
     L.append(
         f"## {sec}. Held-out check — does the codebook generalise past the gold it was tuned on?"

@@ -40,11 +40,11 @@ except ImportError:  # run as a plain script: `python src/run.py`
     from extract import ExtractionError, Stats, build_client, extract_one
     from schema import PARSE_ERROR, Category, parse_error_record
 
-ROOT = pathlib.Path(__file__).resolve().parents[1]
-CORPUS = ROOT / "data" / "spotify.csv"
-CODEBOOK = ROOT / "codebook.md"
-OUT = ROOT / "out" / "rows.csv"
-REPAIR_LOG = ROOT / "logs" / "repair.log"
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+CORPUS = ROOT / "data" / "sample" / "spotify.csv"
+CODEBOOK = ROOT / "codebook" / "codebook.md"
+OUT = ROOT / "data" / "output" / "rows.csv"
+REPAIR_LOG = ROOT / "analysis" / "logs" / "repair.log"
 
 # The corpus columns ride along with the labels: `content` is what the app quotes
 # on drill-down, `RC_ver` is what the version windows need. The model never sees

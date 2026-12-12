@@ -1,17 +1,8 @@
-"""VOC -> fix list: inspect app-store reviews, extract issues, summarize them.
+"""Shared constants, data access and the pure helpers behind the app.
 
-One pipeline, four steps, for any data:
-
-    1 · Data      load the demo (10 reviews), upload a CSV, or the Spotify sample
-    2 · Label     reviews -> one validated record each
-    3 · Validate  a hand-labelled gold set -> measured accuracy + agreement
-    4 · Rank      share x severity, with the measured precision next to each row
-
-The demo is the live interaction: label 10 reviews, hand-label 5 as gold. The
-Spotify sample walks the same four steps with committed, already-validated data,
-so it stands as the proof. Uploaded labels are never ranked as trusted until the
-gold step produces a measured number.
+Everything here is imported by the pages; nothing here draws a page.
 """
+
 
 from __future__ import annotations
 
@@ -22,19 +13,27 @@ from pathlib import Path
 import pandas as pd
 import streamlit as st
 
-ROOT = Path(__file__).resolve().parent
-sys.path.insert(0, str(ROOT))
+APP = Path(__file__).resolve().parent
+ROOT = APP.parent
+sys.path.insert(0, str(APP))
+sys.path.insert(0, str(ROOT / "analysis"))  # `from src.extract import ...` in label_reviews
+
+try:  # local runs read .env; the deployed app reads st.secrets
+    from dotenv import load_dotenv
+
+    load_dotenv(ROOT / ".env")
+except Exception:
+    pass
 
 ISSUES = ["stability", "product_experience", "monetisation", "service_governance"]
 LABELS = ISSUES + ["none"]
 
-FIX_LIST = ROOT / "out" / "fix_list.csv"
-WINDOWS = ROOT / "out" / "windows.csv"
-ROWS = ROOT / "out" / "rows.csv"
-GOLD = ROOT / "data" / "gold_50.csv"
-SPOTIFY = ROOT / "data" / "spotify.csv"
-CODEBOOK = ROOT / "codebook.md"
-RESULTS = ROOT / "eval" / "RESULTS.md"
+FIX_LIST = ROOT / "data" / "output" / "fix_list.csv"
+ROWS = ROOT / "data" / "output" / "rows.csv"
+GOLD = ROOT / "data" / "sample" / "gold_50.csv"
+SPOTIFY = ROOT / "data" / "sample" / "spotify.csv"
+CODEBOOK = ROOT / "codebook" / "codebook.md"
+RESULTS = ROOT / "analysis" / "eval" / "RESULTS.md"
 
 CODEBOOK_TEMPLATE = """## 1. Label space
 - category: one of the types in §2, or "none"
@@ -64,6 +63,12 @@ CODEBOOK_TEMPLATE = """## 1. Label space
 
 
 # --- pure helpers ------------------------------------------------------------
+
+TEMPLATE_CSV = """review_id,content,score
+1,"The app crashes every time I open the player.",1
+2,"I like the playlists, but the skip button is behind the paid tier.",3
+3,"Great selection, and downloads work well.",5
+"""
 
 
 def load_csv(path: Path) -> pd.DataFrame:
@@ -325,13 +330,14 @@ def make_client(api_key: str):
     return OpenAI(api_key=api_key, base_url=base_url, timeout=90)
 
 
-def label_reviews(frame: pd.DataFrame, codebook: str, client, model: str):
+def label_reviews(frame: pd.DataFrame, codebook: str, client, model: str, on_progress=None):
     from src.extract import ExtractionError, Stats, TASK_LINE, extract_one
 
     system_prompt = f"{TASK_LINE}\n\n{codebook.strip()}"
     stats = Stats()
     rows = []
-    for _, r in frame.iterrows():
+    total = len(frame)
+    for done, (_, r) in enumerate(frame.iterrows(), start=1):
         base = {"review_id": str(r.get("review_id", "")), "score": r.get("score", ""), "content": r.get("content", "")}
         try:
             score = r["score"]
@@ -355,14 +361,16 @@ def label_reviews(frame: pd.DataFrame, codebook: str, client, model: str):
         except ExtractionError as exc:
             base.update({"category": "parse_error", "severity": "", "confidence": "", "evidence": str(exc)})
         rows.append(base)
+        if on_progress is not None:
+            on_progress(done, total)
     return pd.DataFrame(rows)
 
 
-# --- the app -----------------------------------------------------------------
+
+# --- session state -------------------------------------------------------------
 
 
 def init_state() -> None:
-    st.session_state.setdefault("mode", None)  # None | "spotify" | "upload"
     st.session_state.setdefault("df", None)
     st.session_state.setdefault("labeled", None)
     st.session_state.setdefault("gold_sample", None)
@@ -370,182 +378,3 @@ def init_state() -> None:
     st.session_state.setdefault("codebook", CODEBOOK_TEMPLATE)
 
 
-def main() -> None:
-    st.set_page_config(page_title="VOC → fix list", layout="wide")
-    init_state()
-
-    st.title("VOC → fix list")
-    st.caption(
-        "Four steps: data in, reviews labelled, labels checked against a gold set, "
-        "then ranked — with how much to trust each row."
-    )
-
-    # ---- Step 1 · Data ------------------------------------------------------
-    st.header("1 · Data")
-    c1, c2 = st.columns(2)
-    with c1:
-        sample_btn = st.button("Load the Spotify sample (1,000 reviews, validated)")
-    with c2:
-        uploaded = st.file_uploader("Upload reviews (CSV)", type=["csv"])
-
-    if sample_btn:
-        st.session_state.mode = "spotify"
-    if uploaded is not None:
-        st.session_state.mode = "upload"
-        if st.session_state.get("upload_name") != uploaded.name:
-            st.session_state.raw = _read_upload(uploaded)
-            st.session_state.upload_name = uploaded.name
-            st.session_state.labeled = None
-            st.session_state.gold_sample = None
-            st.session_state.eval_result = None
-
-    mode = st.session_state.mode
-
-    if mode == "upload":
-        raw = st.session_state.raw
-        content_col = _pick_col(raw, CONTENT_ALIASES)
-        if content_col is None:
-            content_col = st.selectbox("Which column holds the review text?", list(raw.columns), key="content_col")
-        df, notes = prepare_upload(raw, content_col)
-        st.session_state.df = df
-        for note in notes:
-            st.caption("· " + note)
-
-        with st.sidebar:
-            st.header("Codebook & API key")
-            cb_upload = st.file_uploader("Upload a codebook (.md)", type=["md"], key="cb_upload")
-            if cb_upload is not None and st.session_state.get("cb_name") != cb_upload.name:
-                st.session_state.codebook = cb_upload.getvalue().decode("utf-8")
-                st.session_state.cb_name = cb_upload.name
-            codebook = st.text_area("Codebook (reference format — edit or type)", key="codebook", height=300)
-
-            st.divider()
-            api_key = secret_or_env("DEEPSEEK_API_KEY")
-            if api_key:
-                st.caption("✓ using the configured API key")
-            else:
-                api_key = st.text_input("DeepSeek API key", type="password", value="")
-            st.caption(
-                "The key is used only to label reviews during this session and is never "
-                "stored — it is discarded when you close the tab."
-            )
-
-    if mode is None:
-        st.info("Load the demo, upload a CSV, or open the Spotify sample to see the tool in action.")
-        return
-
-    st.divider()
-
-    # ---- Step 2 · Label -----------------------------------------------------
-    st.header("2 · Label")
-    if mode == "spotify":
-        st.caption("1,000 reviews labelled, 0 parse errors — the output of the labelling step.")
-        rows_df = load_csv(ROWS)
-        st.dataframe(distribution(rows_df), use_container_width=True, hide_index=True)
-        render_sample_labels(rows_df)
-    else:
-        if st.session_state.labeled is None:
-            n = len(st.session_state.df)
-            if n > 30:
-                st.caption(f"{n} reviews loaded — labelling runs live (~1s each); for large files run `python -m src.run` offline.")
-            if st.button("Label these reviews"):
-                if not api_key.strip():
-                    st.error("No API key. Configure one (secrets or .env), or paste it in the sidebar.")
-                else:
-                    try:
-                        model = secret_or_env("DEEPSEEK_MODEL", "deepseek-chat")
-                        client = make_client(api_key.strip())
-                        st.session_state.labeled = label_reviews(st.session_state.df, codebook, client, model)
-                        st.success(f"{len(st.session_state.labeled)} review(s) labelled.")
-                    except Exception as exc:
-                        st.error(f"Labelling failed: {exc}")
-        if st.session_state.labeled is not None:
-            st.dataframe(distribution(st.session_state.labeled), use_container_width=True, hide_index=True)
-            st.markdown("**Labelled reviews**")
-            st.dataframe(st.session_state.labeled, use_container_width=True, hide_index=True)
-
-    # ---- Step 3 · Validate --------------------------------------------------
-    st.header("3 · Validate")
-    if mode == "spotify":
-        n_ok, n_issue = accuracy()
-        rho = rq2_rho()
-        c1, c2, c3, c4 = st.columns(4)
-        c1.metric("Label agreement", f"{n_ok}/{n_issue} = {n_ok / n_issue:.0%}")
-        c2.metric("Ranking agreement", f"ρ {rho:.2f}")
-        c3.metric("Top-1 matches", "product_experience")
-        c4.metric("Gold set", "50, 10 per star")
-        st.dataframe(confusion(), use_container_width=True)
-        with st.expander("Full evaluation report (eval/RESULTS.md)"):
-            st.markdown(RESULTS.read_text(encoding="utf-8"))
-    else:
-        if st.session_state.labeled is None:
-            st.info("Label your reviews first (step 2).")
-        else:
-            per_star = st.number_input("Gold reviews per star level", min_value=1, max_value=100, value=10)
-            st.caption(f"= {per_star * 5} reviews total.")
-            if st.button("Pick a stratified gold sample"):
-                st.session_state.gold_sample = sample_gold(st.session_state.df, int(per_star))
-                st.session_state.pop("gold_editor", None)
-                st.session_state.eval_result = None
-
-            gold_sample = st.session_state.gold_sample
-            if gold_sample is not None:
-                st.markdown("Label each review in the table, then run the evaluation.")
-                edited = st.data_editor(
-                    gold_sample,
-                    key="gold_editor",
-                    column_config={
-                        "category": st.column_config.SelectboxColumn("category", options=LABELS, required=False),
-                        "severity": st.column_config.NumberColumn("severity", min_value=1, max_value=5, step=1),
-                    },
-                    disabled=["review_id", "score", "content"],
-                    use_container_width=True,
-                )
-                if st.button("Run evaluation"):
-                    result = evaluate_gold(edited, st.session_state.labeled)
-                    n_ok2, n_issue2 = result["accuracy"]
-                    if n_issue2 == 0:
-                        st.warning("Label at least one issue row in the table first.")
-                    else:
-                        st.session_state.eval_result = result
-                if st.session_state.eval_result is not None:
-                    result = st.session_state.eval_result
-                    n_ok2, n_issue2 = result["accuracy"]
-                    c1, c2 = st.columns(2)
-                    c1.metric("Gold agreement", f"{n_ok2}/{n_issue2} = {n_ok2 / n_issue2:.0%}")
-                    c2.metric("Gold rows labelled", n_issue2)
-                    st.dataframe(result["per_class"], use_container_width=True, hide_index=True)
-                    st.dataframe(result["confusion"], use_container_width=True)
-
-    # ---- Step 4 · Rank ------------------------------------------------------
-    st.header("4 · Rank")
-    if mode == "spotify":
-        st.caption("Priority = share × severity. **precision (gold)** = share of this category's predictions the 50 hand-labels confirmed.")
-        st.dataframe(fix_list_table(), use_container_width=True, hide_index=True)
-        model_rows = load_csv(ROWS)
-        for _, r in fix_list_all().iterrows():
-            cat = r["category"]
-            subset = model_rows[model_rows["category"] == cat].head(3)
-            with st.expander(f"{cat} — quotes behind the row"):
-                for _, s in subset.iterrows():
-                    st.markdown(f"**{s['score']}★** · *{s['evidence']}*")
-                    st.text(s["content"][:400])
-    else:
-        if st.session_state.eval_result is None:
-            st.info("Run the evaluation (step 3) to get a trusted ranking.")
-        else:
-            prec = {r["category"]: r["precision"] for _, r in st.session_state.eval_result["per_class"].iterrows()}
-            st.caption("A trusted ranking: labels checked against your gold, with the measured precision next to each row.")
-            st.dataframe(rank_from_labels(st.session_state.labeled, prec), use_container_width=True, hide_index=True)
-            labeled_df = st.session_state.labeled
-            for c in ISSUES:
-                subset = labeled_df[labeled_df["category"] == c].head(3)
-                if len(subset):
-                    with st.expander(f"{c} — quotes behind the row"):
-                        for _, s in subset.iterrows():
-                            st.markdown(f"**severity {s.get('severity', '')}** · *{s.get('evidence', '')}*")
-                            st.text(str(s.get("content", ""))[:300])
-
-
-if __name__ == "__main__":
-    main()
