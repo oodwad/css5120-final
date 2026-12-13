@@ -15,7 +15,7 @@ the model.
 
 - `data/sample/rows.csv` — the model's labels for 1,000 reviews (`review_id`, `category`, `severity`, `evidence`)
 - `data/sample/gold_50.csv` — the hand labels for the 50 gold reviews (`review_id`, `category`, `severity`, `notes`)
-- `eval/ERRORS.md` — the disagreement list, already written by the evaluator
+- `analysis/eval/Sample_Results.md` §3 — the disagreement list, already written by the evaluator
 
 ## One job
 
@@ -25,7 +25,7 @@ disagreements into **failure modes** — a mode is a recurring pair
 
 ## Method
 
-1. List the disagreements (from `eval/ERRORS.md`, or by joining the two CSVs).
+1. List the disagreements (from `Sample_Results.md` §3, or by joining the two CSVs).
 2. Group by the pair (hand → model).
 3. For each mode: count, the review ids, and one sentence on what the two labels
    share that made the model pick the wrong one.

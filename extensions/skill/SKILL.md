@@ -42,7 +42,7 @@ version will explain the label with it.
 
 ## Rules that must not be skipped
 
-1. **The codebook is the prompt.** §1–§5 of `codebook.md` are sent verbatim, so
+1. **The codebook is the prompt.** §1–§5 of `codebook/codebook.md` are sent verbatim, so
    editing one of them *is* changing the model's instructions. Anything outside
    those sections (this file, the limitations section) is free to change.
 2. **One label per review.** "It crashes and the ads are awful" is one record.
@@ -61,7 +61,7 @@ version will explain the label with it.
 7. **`none` is an answer.** "No actionable issue" is a real label, not a failure
    to decide. It belongs in the confusion matrix and never in the ranking.
 8. **Windows are declared, then checked.** Group builds into windows by hand and
-   let `src/version.py` refuse to run if a build is unassigned, out of order, or
+   let `analysis/src/version.py` refuse to run if a build is unassigned, out of order, or
    leaves a window too small to carry a percentage.
 
 ## Where it breaks (all of these happened here)

@@ -9,7 +9,7 @@
 ## 2 · Ablation
 
 - **Asked:** do the codebook's worked examples earn their place in the prompt?
-- **Changed:** `ablation.py` deletes every `- Positive` / `- Negative` line from the prompt and reruns the same 50 reviews.
+- **Changed:** a throwaway `ablation.py` (not shipped) deletes every `- Positive` / `- Negative` line from the prompt and reruns the same 50 reviews.
 - **Got:** 65.9% against 56.8%. Not adopted — the comparison is on the same 50 items, and the prompt moves by one review between two identical runs.
 
 ## 3 · v0.7 and the held-out check
