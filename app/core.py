@@ -378,7 +378,8 @@ def evaluation_report(gold: pd.DataFrame, labeled: pd.DataFrame, n_corpus: int) 
     """
     from run_eval import build_report, compare, items_from_records
 
-    hand = gold[gold["category"].astype(str).str.strip() != ""]
+    hand = gold[gold["category"].notna() & gold["severity"].notna()]
+    hand = hand[hand["category"].astype(str).str.strip() != ""]
     hand = hand[hand["severity"].astype(str).str.strip() != ""]
     if hand.empty:
         return None

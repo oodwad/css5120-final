@@ -26,8 +26,8 @@ A 1,000-review Spotify sample ships with it as a worked example: the labels agre
 | **Extension Files** | `extensions/skill/`, `extensions/subagents/` | the Skill and the label-auditor sub-agent, with its recorded run |
 | **Feedback and Revisions** | `feedback_and_revisions.md` | the presentation feedback, and what changed in response |
 | **Supporting Materials** | `README.md`, `analysis/eval/Sample_Results.md` | this file, and the recorded evaluation of the sample |
-| **Presentation Slides** | delivered with the submission, not stored here | the 12/10 deck |
-| **Final Report** | delivered with the submission, not stored here | the 12/17 report |
+| **Presentation Slides** | `slides/slides.pptx` | the 12/10 deck |
+| **Final Report** | `report/report.docx` | the 12/17 report |
 
 `data/` sits under Source Code because the app reads those CSVs at runtime: the code finds them by walking up from its own file, so the two have to travel together.
 
@@ -69,13 +69,18 @@ final/
 │       ├── fix_list.csv         # the ranked table the app reads
 │       ├── windows.csv          # the same ranking, per version window
 │       ├── holdout_15.csv       # 15 reviews hand-labelled after the codebook was frozen
-│       └── holdout_results.csv  # what the shipped codebook said about them
+│       ├── holdout_results.csv  # what the shipped codebook said about them
+│       └── demo10.csv           # 10 reviews (2 per star): the demo file used in the report
 ├── codebook/
 │   ├── codebook.md             # ★ v0.7: 4 categories, 8 rules by kind, severity ladder
 │   └── codebook_changelog.md   # one row per change: what, why, what it affected
 ├── extensions/
 │   ├── skill/SKILL.md          # ★ the pipeline as a reusable procedure
 │   └── subagents/              # ★ label-auditor.md + its recorded run
+├── report/
+│   ├── report.docx             # ★ the final report
+│   └── figures/                # the figures the report includes
+├── slides/slides.pptx          # the presentation deck
 └── agent_logs/                 # six task files plus commits.md, the snapshot index
 ```
 
